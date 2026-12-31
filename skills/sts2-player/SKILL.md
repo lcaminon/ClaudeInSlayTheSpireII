@@ -52,7 +52,8 @@ Combat, every turn, in this order:
 4. Block = incoming damage, never more. Over-blocking is a wasted attack. Spare energy goes to damage.
 5. Against an enemy that scales each cycle (Vigueur, Force), perfect block every turn loses: accept small hits to keep dealing damage.
 6. Poison early in long fights (elites, bosses): 4 poison on turn 1 is 10 damage for free.
-7. Kill order: the enemy that dies this turn first, else the most dangerous intent (buffs, big attacks, summons).
+7. Kill order: the enemy that dies this turn first, else the one that scales fastest (highest Ritual/Strength gain per turn), from turn 1. Never split damage between two enemies.
+7b. Random-target effects (lightning orbs, Activation double...) only when one enemy is left, or to finish one.
 8. Potions: use them freely in elite and boss fights, and before the turn becomes desperate; a potion unused at the run's end was wasted.
 9. Below 40 % HP against a non-trivial fight, prioritise survival over tempo, within rules 2–4.
 
@@ -69,7 +70,7 @@ Map:
 - Always path through a rest site before the boss; use it to upgrade if HP > 60 %, rest otherwise.
 - Shops are good when gold > 150 or a card removal is needed.
 
-Blitz: no map and no gold; rooms chain automatically after `proceed_to_map`. Neow offers 3 picks from 15: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Fewer rooms means fewer fixes later: avoid speculative picks. At the Blitz merchant (3 free services), prefer what raises the deck's power now — upgrades, upgraded card reward, relic — over removing a Strike: the run is too short for a thin deck to pay off. The elite comes right after the merchant: arrive with damage, not only block.
+Blitz: no map and no gold; rooms chain automatically after `proceed_to_map`. Neow offers 3 picks from 15: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Priority: reliable targeted damage, then draw, then passive block (ice orbs, block-on-play). Never an energy card (Supercritique, TURBO) without card draw behind it: it stays in hand. Single-target damage beats random-target damage, the first fights have two enemies. Fewer rooms means fewer fixes later: avoid speculative picks. At the Blitz merchant (3 free services), prefer what raises the deck's power now — upgrades, upgraded card reward, relic — over removing a Strike: the run is too short for a thin deck to pay off. The elite comes right after the merchant: arrive with damage, not only block.
 
 Blitz character select (`menu_screen: blitz_character_select`): `menu_select(<character id>)`, optional `menu_select("ascension:<n>")` (0 to `max_ascension`), then `menu_select("embark")`. `ascension` in the state is the one that will be used.
 
