@@ -15,6 +15,10 @@ The game is driven only through the `sts2` MCP tools. Nothing is read from the s
 4. Combat: after each `combat_play_card`, re-read. Enemy `intent` and your `energy`/`block` change with every card.
 5. `end_turn` only when no useful card is playable (or playing more would hurt).
 
+Pacing: the mod queues actions, so a state read right after an action is stale. Pause ~1.5 s between cards (so the user can follow on screen), ~5 s after `combat_end_turn` and ~3 s after a screen change, then re-read. Play cards right to left when chaining several from one state; cards that add cards to the hand (Surins...) append at the end, re-read after them.
+
+After every fight: a short report in French — what happened, the turns that could have been played better (over-block, missed kill threshold, unused draw/poison), and the rule applied to the next fight.
+
 Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, an action errors twice, a potion or relic prompt is ambiguous, or the run is about to end (boss death imminent, no outs).
 
 ## Screen cheatsheet
@@ -29,9 +33,9 @@ Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, 
 | `map` | `map_choose_node(node_index)` from `next_options` |
 | `event` | `event_choose_option(option_index)`, `event_advance_dialogue` while `in_dialogue` |
 | `rest_site` | `rest_choose_option(option_index)`, `proceed_to_map` |
-| `shop`/`fake_merchant` | `shop_purchase(item_index)`, `proceed_to_map` |
+| `shop`/`fake_merchant` | `shop_purchase(item_index)`, `proceed_to_map`. Blitz shop (`is_blitz`): items are free services limited by `choices_remaining`; some open `card_select`/`rewards`. |
 | `treasure` | `treasure_claim_relic(index)`, `proceed_to_map` |
-| `card_select` | `deck_select_card`, `deck_confirm_selection`, `deck_cancel_selection` |
+| `card_select` | `deck_select_card`, `deck_confirm_selection`, `deck_cancel_selection`. A pick of N cards auto-confirms after the Nth select; a single pick shows a preview to confirm. |
 | `bundle_select` | `bundle_select`, `bundle_confirm_selection`, `bundle_cancel_selection` |
 | `relic_select` | `relic_select(index)`, `relic_skip` |
 | `crystal_sphere` | `crystal_sphere_set_tool`, `crystal_sphere_click_cell`, `crystal_sphere_proceed` |
@@ -41,11 +45,18 @@ Co-op: same tools prefixed `mp_` (`mp_get_game_state`, `mp_combat_play_card`, `m
 
 ## Strategy (default, adjust to the character)
 
-Combat, every turn:
-- Count incoming damage from enemy intents. Block only what is needed; spare energy goes to damage.
-- Kill order: the enemy that dies this turn first, else the one with the most dangerous intent (buffs, big attacks, summons).
-- Use potions freely in elite and boss fights; a potion unused at the run's end was wasted.
-- Below 40 % HP against a non-trivial fight, prioritise survival over tempo.
+Combat, every turn, in this order:
+1. Draw first: play cards that draw (Lancer de couteau, Salto arrière, Réflexes...) before spending the rest of the energy, so the choice is made on the full hand.
+2. Kill or threshold: can the enemy die this turn, or cross a threshold (Murène de l'effroi is stunned when passing 75 HP)? If yes, that comes before any block.
+3. Enemy intent is a buff or debuff: attack with everything, poison included. Zero block.
+4. Block = incoming damage, never more. Over-blocking is a wasted attack. Spare energy goes to damage.
+5. Against an enemy that scales each cycle (Vigueur, Force), perfect block every turn loses: accept small hits to keep dealing damage.
+6. Poison early in long fights (elites, bosses): 4 poison on turn 1 is 10 damage for free.
+7. Kill order: the enemy that dies this turn first, else the most dangerous intent (buffs, big attacks, summons).
+8. Potions: use them freely in elite and boss fights, and before the turn becomes desperate; a potion unused at the run's end was wasted.
+9. Below 40 % HP against a non-trivial fight, prioritise survival over tempo, within rules 2–4.
+
+Card-specific traps: "Ma vie pour toi" (Titos) only absorbs damage up to Titos's own HP, at 1 HP it is almost nothing.
 
 Deck building:
 - Acts 1–2: take damage and scaling (strength, dexterity, draw, energy). Early attacks that hit hard matter more than defensive cards.
@@ -58,7 +69,9 @@ Map:
 - Always path through a rest site before the boss; use it to upgrade if HP > 60 %, rest otherwise.
 - Shops are good when gold > 150 or a card removal is needed.
 
-Blitz: no map and no gold. The opening pick of 15 cards shapes the whole run: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Fewer rooms means fewer fixes later: avoid speculative picks.
+Blitz: no map and no gold; rooms chain automatically after `proceed_to_map`. Neow offers 3 picks from 15: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Fewer rooms means fewer fixes later: avoid speculative picks. At the Blitz merchant (3 free services), prefer what raises the deck's power now — upgrades, upgraded card reward, relic — over removing a Strike: the run is too short for a thin deck to pay off. The elite comes right after the merchant: arrive with damage, not only block.
+
+Blitz screens not driven by the mod: the character/ascension select after `menu_select("blitz")` (the user clicks Embark).
 
 ## Narration
 
