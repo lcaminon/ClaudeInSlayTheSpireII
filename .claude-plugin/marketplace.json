@@ -1,0 +1,11 @@
+{
+  "name": "claude-in-sts2",
+  "owner": { "name": "Loïc" },
+  "plugins": [
+    {
+      "name": "sts2",
+      "source": "./",
+      "description": "Claude plays Slay the Spire 2 through the STS2_MCP mod."
+    }
+  ]
+}
