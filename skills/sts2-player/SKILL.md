@@ -71,7 +71,7 @@ Map:
 
 Blitz: no map and no gold; rooms chain automatically after `proceed_to_map`. Neow offers 3 picks from 15: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Fewer rooms means fewer fixes later: avoid speculative picks. At the Blitz merchant (3 free services), prefer what raises the deck's power now — upgrades, upgraded card reward, relic — over removing a Strike: the run is too short for a thin deck to pay off. The elite comes right after the merchant: arrive with damage, not only block.
 
-Blitz screens not driven by the mod: the character/ascension select after `menu_select("blitz")` (the user clicks Embark).
+Blitz character select (`menu_screen: blitz_character_select`): `menu_select(<character id>)`, optional `menu_select("ascension:<n>")` (0 to `max_ascension`), then `menu_select("embark")`. `ascension` in the state is the one that will be used.
 
 ## Narration
 

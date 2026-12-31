@@ -197,8 +197,8 @@ public static partial class McpMod
                 // Check for character select screen
                 if (result.ContainsKey("menu_screen") == false)
                 {
-                    var charSelect = FindFirst<NCharacterSelectScreen>(tree.Root);
-                    if (charSelect != null && IsNodeVisible(charSelect))
+                    var charSelect = FindVisibleCharacterSelectScreen(tree.Root);
+                    if (charSelect != null)
                     {
                         AddCharacterSelectMenuState(result, charSelect);
                     }
@@ -391,8 +391,8 @@ public static partial class McpMod
         {
             if (tree?.Root != null)
             {
-                var activeCharSelect = FindFirst<NCharacterSelectScreen>(tree.Root);
-                if (activeCharSelect != null && IsNodeVisible(activeCharSelect))
+                var activeCharSelect = FindVisibleCharacterSelectScreen(tree.Root);
+                if (activeCharSelect != null)
                 {
                     AddCharacterSelectMenuState(result, activeCharSelect);
                     return result;
@@ -585,8 +585,8 @@ public static partial class McpMod
         }
         else if (currentRoom == null && tree?.Root != null)
         {
-            var activeCharSelect = FindFirst<NCharacterSelectScreen>(tree.Root);
-            if (activeCharSelect != null && IsNodeVisible(activeCharSelect))
+            var activeCharSelect = FindVisibleCharacterSelectScreen(tree.Root);
+            if (activeCharSelect != null)
             {
                 AddCharacterSelectMenuState(result, activeCharSelect);
             }
@@ -622,11 +622,12 @@ public static partial class McpMod
 
     private static void AddCharacterSelectMenuState(
         Dictionary<string, object?> result,
-        NCharacterSelectScreen charSelect)
+        Control charSelect)
     {
+        bool isBlitz = charSelect is MegaCrit.Sts2.Core.Nodes.Screens.Blitz.NBlitzScreen;
         result["state_type"] = "menu";
-        result["menu_screen"] = "character_select";
-        result["message"] = "Select a character.";
+        result["menu_screen"] = isBlitz ? "blitz_character_select" : "character_select";
+        result["message"] = isBlitz ? "Blitz: select a character and an ascension, then embark." : "Select a character.";
 
         var buttons = FindAll<NCharacterSelectButton>(charSelect);
         var characters = new List<Dictionary<string, object?>>();
@@ -740,7 +741,12 @@ public static partial class McpMod
         bool isMpCharSelect = false;
         try
         {
-            var lobby = charSelect.Lobby;
+            var lobby = GetCharacterSelectLobby(charSelect);
+            if (lobby != null)
+            {
+                result["ascension"] = lobby.Ascension;
+                result["max_ascension"] = lobby.MaxAscension;
+            }
             if (lobby != null && lobby.NetService != null && lobby.NetService.Type.IsMultiplayer())
             {
                 isMpCharSelect = true;

@@ -1298,8 +1298,8 @@ public static partial class McpMod
 
         // Character select can outlive or be mounted separately from NMainMenu,
         // so handle it before main-menu-specific routing.
-        var charSelect = FindFirst<NCharacterSelectScreen>(tree.Root);
-        if (charSelect != null && IsNodeVisible(charSelect))
+        var charSelect = FindVisibleCharacterSelectScreen(tree.Root);
+        if (charSelect != null)
         {
             return ExecuteCharacterSelectMenuOption(charSelect, option, seed);
         }
@@ -1592,10 +1592,24 @@ public static partial class McpMod
     }
 
     private static Dictionary<string, object?> ExecuteCharacterSelectMenuOption(
-        NCharacterSelectScreen charSelect,
+        Control charSelect,
         string option,
         string? seed)
     {
+        var lobby = GetCharacterSelectLobby(charSelect);
+
+        if (option.StartsWith("ascension:", System.StringComparison.OrdinalIgnoreCase))
+        {
+            if (lobby == null)
+                return Error("No lobby to set the ascension on");
+            if (!int.TryParse(option.Substring("ascension:".Length), out int level))
+                return Error("Use ascension:<number>");
+            if (level < 0 || level > lobby.MaxAscension)
+                return Error($"Ascension {level} out of range (0-{lobby.MaxAscension})");
+            lobby.SyncAscensionChange(level);
+            return new Dictionary<string, object?> { ["status"] = "ok", ["message"] = $"Ascension set to {level}" };
+        }
+
         if (string.Equals(option, "back", System.StringComparison.OrdinalIgnoreCase))
         {
             // _backButton leaves the lobby (and disconnects in MP). _unreadyButton is a
@@ -1635,14 +1649,14 @@ public static partial class McpMod
             if (!string.IsNullOrWhiteSpace(seed))
             {
                 seed = seed.Trim();
-                if (charSelect.Lobby == null)
+                if (lobby == null)
                 {
                     return Error("Seeded embark is not supported for standard singleplayer from this API. Seed was not applied and the run was not started.");
                 }
 
                 try
                 {
-                    charSelect.Lobby.SetSeed(seed);
+                    lobby.SetSeed(seed);
                 }
                 catch (System.Exception ex)
                 {
