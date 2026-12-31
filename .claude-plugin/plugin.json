@@ -1,0 +1,7 @@
+{
+  "name": "sts2",
+  "description": "Claude plays Slay the Spire 2 through the STS2_MCP mod: full runs, Blitz and co-op, no screen reading.",
+  "version": "0.1.0",
+  "author": { "name": "Loïc" },
+  "keywords": ["slay-the-spire", "game", "mcp"]
+}

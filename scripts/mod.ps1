@@ -1,0 +1,116 @@
+<#
+.SYNOPSIS
+    Manage the STS2_MCP mod: status, enable, disable, rebuild, setup.
+.PARAMETER Command
+    status  : game path, game version, mod installed/enabled, HTTP bridge reachable.
+    enable  : move the mod from mods-disabled/ back into mods/.
+    disable : move the mod from mods/ into mods-disabled/ (game must be closed).
+    rebuild : dotnet build against the installed game, then install (game must be closed).
+    setup   : create the Python venv and install the MCP server dependencies, then rebuild.
+#>
+param(
+    [Parameter(Mandatory)][ValidateSet("status", "enable", "disable", "rebuild", "setup")]
+    [string]$Command
+)
+
+$ErrorActionPreference = "Stop"
+$pluginRoot = Split-Path $PSScriptRoot -Parent
+$modSrc = Join-Path $pluginRoot "mod"
+$files = @("STS2_MCP.dll", "STS2_MCP.json")
+
+function Get-GameDir
+{
+    if ($env:STS2_GAME_DIR -and (Test-Path $env:STS2_GAME_DIR)) { return $env:STS2_GAME_DIR }
+    $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+    if (-not $steam) { throw "Steam not found in registry; set STS2_GAME_DIR." }
+    $libs = @($steam)
+    $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+    if (Test-Path $vdf)
+    {
+        $libs += (Select-String -Path $vdf -Pattern '"path"\s+"(.+)"').Matches | ForEach-Object { $_.Groups[1].Value -replace '\\\\', '\' }
+    }
+    foreach ($lib in $libs | Select-Object -Unique)
+    {
+        $candidate = Join-Path $lib 'steamapps\common\Slay the Spire 2'
+        if (Test-Path (Join-Path $candidate 'SlayTheSpire2.exe')) { return $candidate }
+    }
+    throw "Slay the Spire 2 not found in any Steam library; set STS2_GAME_DIR."
+}
+
+function Assert-GameClosed
+{
+    if (Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue) { throw "Close Slay the Spire 2 first." }
+}
+
+$gameDir = Get-GameDir
+$modsDir = Join-Path $gameDir "mods"
+$disabledDir = Join-Path $gameDir "mods-disabled"
+
+function Move-ModFiles($from, $to)
+{
+    New-Item -ItemType Directory -Force $to | Out-Null
+    foreach ($f in $files)
+    {
+        $src = Join-Path $from $f
+        if (Test-Path $src) { Move-Item $src (Join-Path $to $f) -Force }
+    }
+}
+
+function Install-Mod
+{
+    Assert-GameClosed
+    $csproj = Join-Path $modSrc "STS2_MCP.csproj"
+    dotnet build $csproj -c Release -p:STS2GameDir="$gameDir" --nologo -v q
+    if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
+    New-Item -ItemType Directory -Force $modsDir | Out-Null
+    Copy-Item (Join-Path $modSrc "bin\Release\net9.0\STS2_MCP.dll") (Join-Path $modsDir "STS2_MCP.dll") -Force
+    Copy-Item (Join-Path $modSrc "mod_manifest.json") (Join-Path $modsDir "STS2_MCP.json") -Force
+    Remove-Item (Join-Path $disabledDir "STS2_MCP.*") -ErrorAction SilentlyContinue
+    Write-Host "Mod built and installed into $modsDir"
+}
+
+switch ($Command)
+{
+    "status"
+    {
+        $release = Get-Content (Join-Path $gameDir "release_info.json") -Raw | ConvertFrom-Json
+        $installed = Test-Path (Join-Path $modsDir "STS2_MCP.dll")
+        $disabled = Test-Path (Join-Path $disabledDir "STS2_MCP.dll")
+        $running = $null -ne (Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue)
+        $bridge = "unreachable"
+        try { $h = Invoke-RestMethod "http://localhost:15526/" -TimeoutSec 2; $bridge = "ok (mod $($h.version))" } catch {}
+        [pscustomobject]@{
+            GameDir      = $gameDir
+            GameVersion  = $release.version
+            ModInstalled = $installed
+            ModDisabled  = $disabled
+            GameRunning  = $running
+            HttpBridge   = $bridge
+            Venv         = Test-Path (Join-Path $pluginRoot ".venv\Scripts\python.exe")
+        } | Format-List
+    }
+    "enable"
+    {
+        Assert-GameClosed
+        if (Test-Path (Join-Path $modsDir "STS2_MCP.dll")) { Write-Host "Already enabled."; break }
+        if (-not (Test-Path (Join-Path $disabledDir "STS2_MCP.dll"))) { Install-Mod; break }
+        Move-ModFiles $disabledDir $modsDir
+        Write-Host "Mod enabled. Also tick it in the game: Settings > Mods."
+    }
+    "disable"
+    {
+        Assert-GameClosed
+        if (-not (Test-Path (Join-Path $modsDir "STS2_MCP.dll"))) { Write-Host "Already disabled."; break }
+        Move-ModFiles $modsDir $disabledDir
+        Write-Host "Mod moved to $disabledDir"
+    }
+    "rebuild" { Install-Mod }
+    "setup"
+    {
+        $venv = Join-Path $pluginRoot ".venv"
+        if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) { python -m venv $venv }
+        & (Join-Path $venv "Scripts\python.exe") -m pip install -q "mcp>=1.7.1" "httpx>=0.25.0"
+        Install-Mod
+        Write-Host "Setup done. Launch the game once and enable the mod in Settings > Mods."
+    }
+}

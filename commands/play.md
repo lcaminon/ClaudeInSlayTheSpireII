@@ -1,0 +1,16 @@
+---
+description: Play Slay the Spire 2 from the current screen until the run ends (or the user stops you)
+argument-hint: [character] [standard|blitz|daily|coop] [ascension]
+allowed-tools: mcp__plugin_sts2_sts2__*
+---
+
+Load the `sts2-player` skill and follow its play loop.
+
+Request: $ARGUMENTS (empty means: continue whatever is on screen; if on the main menu, ask which character and mode before starting).
+
+Rules of engagement:
+- Read the state with `get_game_state` before every decision; never act from memory of a previous state.
+- One action per tool call, then re-read. In combat, stop and re-read after every card.
+- If `state_type` is `overlay` or `unknown` twice in a row, or an action errors twice, stop and tell the user what the screen shows instead of guessing.
+- Narrate in French, one short line per room (what you chose and why), a fuller line at boss fights and at each act end. Do not paste raw JSON.
+- Never switch or delete profiles, never abandon a run, never touch settings unless the user asks.
