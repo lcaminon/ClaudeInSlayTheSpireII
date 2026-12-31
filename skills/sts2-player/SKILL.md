@@ -57,6 +57,10 @@ Combat, every turn, in this order:
 8. Potions: use them freely in elite and boss fights, and before the turn becomes desperate; a potion unused at the run's end was wasted.
 9. Below 40 % HP against a non-trivial fight, prioritise survival over tempo, within rules 2–4.
 
+10. Death effects: an enemy whose status says it hurts you when it dies (Géant de la Cascade: Éruption de vapeur, grows every turn, hits at the end of your next turn as an attack, blockable) is not dead when its HP hit 0: it becomes invulnerable for one turn and explodes. Kill it only with HP + block in hand above that number, or hold the kill and block. Putrilimaces (Affamé): each kill stuns the others and gives them +4 Force, so kill one per turn and use the stun turns to hit.
+
+Mod pitfalls: enemy ids are renumbered after a death (`X_1` becomes `X_0`), re-read the state after every kill before targeting. Displayed card damage includes your Weak but not the enemy's Vulnerable. Chest: claim every relic listed (loop on index 0), they are all yours. Blitz merchant: after a service that opens a reward or card screen, re-read the state and keep buying until `choices_remaining` is 0; `proceed_to_map` closes the shop for good.
+
 Card-specific traps: "Ma vie pour toi" (Titos) only absorbs damage up to Titos's own HP, at 1 HP it is almost nothing.
 
 Deck building:
