@@ -109,7 +109,7 @@ switch ($Command)
     {
         $venv = Join-Path $pluginRoot ".venv"
         if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) { python -m venv $venv }
-        & (Join-Path $venv "Scripts\python.exe") -m pip install -q "mcp>=1.7.1" "httpx>=0.25.0"
+        & (Join-Path $venv "Scripts\python.exe") -m pip install -q "mcp>=1.7.1,<2" "httpx>=0.25.0"
         Install-Mod
         Write-Host "Setup done. Launch the game once and enable the mod in Settings > Mods."
     }
