@@ -78,7 +78,7 @@ switch ($Command)
         $disabled = Test-Path (Join-Path $disabledDir "STS2_MCP.dll")
         $running = $null -ne (Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue)
         $bridge = "unreachable"
-        try { $h = Invoke-RestMethod "http://localhost:15526/" -TimeoutSec 2; $bridge = "ok (mod $($h.version))" } catch {}
+        try { $h = Invoke-RestMethod "http://localhost:15526/" -TimeoutSec 2; $bridge = "ok ($($h.message))" } catch {}
         [pscustomobject]@{
             GameDir      = $gameDir
             GameVersion  = $release.version
