@@ -543,6 +543,12 @@ public static partial class McpMod
             sb.AppendLine();
         }
 
+        if (shop.TryGetValue("is_blitz", out var blitz) && blitz is true)
+        {
+            FormatBlitzShopMarkdown(sb, shop);
+            return;
+        }
+
         if (shop.TryGetValue("items", out var itemsObj) && itemsObj is List<Dictionary<string, object?>> items)
         {
             sb.AppendLine("## Shop Inventory");
@@ -575,6 +581,31 @@ public static partial class McpMod
                     _ => "Unknown item"
                 };
                 sb.AppendLine($"- [{item["index"]}] {desc} - {priceTag}{saleTag}{affordTag}");
+            }
+            sb.AppendLine();
+        }
+
+        bool canProceed = shop.TryGetValue("can_proceed", out var cp) && cp is true;
+        sb.AppendLine($"**Can proceed:** {(canProceed ? "Yes" : "No")}");
+        sb.AppendLine();
+    }
+
+    private static void FormatBlitzShopMarkdown(StringBuilder sb, Dictionary<string, object?> shop)
+    {
+        sb.AppendLine("## Blitz Merchant");
+        sb.AppendLine($"**Choices remaining:** {shop.GetValueOrDefault("choices_remaining")}");
+        sb.AppendLine("Each entry is a service, not a card. Use `shop_purchase(index)` to pick one; some open a follow-up card/relic selection.");
+        sb.AppendLine();
+
+        if (shop.TryGetValue("items", out var itemsObj) && itemsObj is List<Dictionary<string, object?>> items)
+        {
+            foreach (var item in items)
+            {
+                string status = item.GetValueOrDefault("status")?.ToString() ?? "";
+                string tag = status == "Available" ? "" : $" ({status.ToUpperInvariant()})";
+                string rare = item.GetValueOrDefault("is_rare") is true ? " **RARE**" : "";
+                string cursed = item.GetValueOrDefault("is_cursed") is true ? " **CURSED**" : "";
+                sb.AppendLine($"- [{item["index"]}] **{item.GetValueOrDefault("title")}** [{item.GetValueOrDefault("type")}] - {item.GetValueOrDefault("description")}{rare}{cursed}{tag}");
             }
             sb.AppendLine();
         }

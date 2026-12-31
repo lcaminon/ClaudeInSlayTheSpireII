@@ -1573,6 +1573,9 @@ public static partial class McpMod
             return state;
         }
 
+        if (inventory.IsBlitzShop)
+            return BuildBlitzShopState(inventory);
+
         var items = new List<Dictionary<string, object?>>();
         int index = 0;
 
@@ -1666,6 +1669,38 @@ public static partial class McpMod
         var proceedButton = NMerchantRoom.Instance?.ProceedButton;
         state["can_proceed"] = proceedButton?.IsEnabled ?? false;
 
+        return state;
+    }
+
+    /// <summary>Blitz merchant: a list of services (upgrade, remove, relic, heal...) instead of goods, with a limited number of picks.</summary>
+    private static Dictionary<string, object?> BuildBlitzShopState(MerchantInventory inventory)
+    {
+        var state = new Dictionary<string, object?> { ["is_blitz"] = true };
+        var items = new List<Dictionary<string, object?>>();
+        int index = 0;
+
+        foreach (var entry in inventory.BlitzEntries)
+        {
+            items.Add(new Dictionary<string, object?>
+            {
+                ["index"] = index++,
+                ["category"] = "blitz",
+                ["type"] = entry.MerchantEntryType.ToString(),
+                ["title"] = SafeGetText(() => entry.Title),
+                ["description"] = SafeGetText(() => entry.Description),
+                ["status"] = entry.Status.ToString(),
+                ["price"] = entry.Cost,
+                ["is_stocked"] = entry.IsStocked,
+                ["can_afford"] = entry.EnoughGold,
+                ["is_rare"] = entry.IsRare,
+                ["is_cursed"] = entry.IsCursed,
+                ["keywords"] = BuildHoverTips(entry.HoverTips)
+            });
+        }
+
+        state["items"] = items;
+        state["choices_remaining"] = inventory.BlitzChoicesRemaining;
+        state["can_proceed"] = NMerchantRoom.Instance?.ProceedButton?.IsEnabled ?? false;
         return state;
     }
 

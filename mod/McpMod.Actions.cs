@@ -406,11 +406,15 @@ public static partial class McpMod
 
         int index = indexElem.GetInt32();
 
-        var allEntries = inventory.AllEntries.ToList();
+        var allEntries = inventory.IsBlitzShop
+            ? inventory.BlitzEntries.Cast<MerchantEntry>().ToList()
+            : inventory.AllEntries.ToList();
         if (index < 0 || index >= allEntries.Count)
             return Error($"Shop item index {index} out of range ({allEntries.Count} items)");
 
         var entry = allEntries[index];
+        if (entry is BlitzMerchantEntry blitzEntry && blitzEntry.Status != BlitzMerchantEntry.BlitzEntryStatus.Available)
+            return Error($"Blitz service is {blitzEntry.Status}");
         if (!entry.IsStocked)
             return Error("Item is sold out");
         if (!entry.EnoughGold)

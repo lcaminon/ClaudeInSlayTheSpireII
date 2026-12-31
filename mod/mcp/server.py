@@ -534,6 +534,9 @@ async def shop_purchase(item_index: int) -> str:
 
     Works for both regular shops (state_type: shop) and the fake merchant
     event (state_type: fake_merchant). The fake merchant only sells relics.
+    In a Blitz shop (is_blitz: true) each item is a free service (upgrade,
+    remove, relic, heal...) limited by choices_remaining; some open a
+    follow-up selection screen (deck_select_card, relic_select...).
 
     Args:
         item_index: 0-based index of the item from the shop state.
