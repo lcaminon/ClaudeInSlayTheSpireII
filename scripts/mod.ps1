@@ -20,7 +20,11 @@ $files = @("STS2_MCP.dll", "STS2_MCP.json")
 
 function Get-GameDir
 {
-    if ($env:STS2_GAME_DIR -and (Test-Path $env:STS2_GAME_DIR)) { return $env:STS2_GAME_DIR }
+    if ($env:STS2_GAME_DIR)
+    {
+        if (Test-Path $env:STS2_GAME_DIR) { return $env:STS2_GAME_DIR }
+        throw "STS2_GAME_DIR points to a folder that does not exist: $env:STS2_GAME_DIR"
+    }
     $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
     if (-not $steam) { throw "Steam not found in registry; set STS2_GAME_DIR." }
     $libs = @($steam)

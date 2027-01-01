@@ -18,13 +18,13 @@ Ne jamais fermer le jeu à la place de la personne : une partie peut être en co
 
 1. **Demander à la personne** de vérifier deux choses : elle a un compte Claude payant (l'offre gratuite ne donne pas accès à Claude Code), et le jeu est en branche bêta (Steam → clic droit sur le jeu → Propriétés → Versions du jeu et bêtas → `public-beta`).
 
-2. **Vérifier les outils** avec `git --version`, `dotnet --list-sdks` (9 ou plus), `python --version` (3.11 ou plus) et `claude --version`. Installer seulement ceux qui manquent, après accord de la personne. Windows peut lui demander de confirmer :
+2. **Vérifier les outils** avec `git --version`, `dotnet --list-sdks` (9 ou plus), `python --version` (3.11 ou plus) et `claude --version`. Si `claude` est introuvable, essayer `& "$HOME\.local\bin\claude.exe" --version` : il peut être installé sans être dans le PATH. Dans ce cas, utiliser ce chemin complet à la place de `claude` dans la suite. Installer seulement ceux qui manquent, après accord de la personne. Windows peut lui demander de confirmer :
 
    ```powershell
-   winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
-   winget install --id Microsoft.DotNet.SDK.9 -e --accept-source-agreements --accept-package-agreements
-   winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements
-   winget install --id Anthropic.ClaudeCode -e --accept-source-agreements --accept-package-agreements
+   winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements
+   winget install --id Microsoft.DotNet.SDK.9 -e --source winget --accept-source-agreements --accept-package-agreements
+   winget install --id Python.Python.3.13 -e --source winget --accept-source-agreements --accept-package-agreements
+   winget install --id Anthropic.ClaudeCode -e --source winget --accept-source-agreements --accept-package-agreements
    ```
 
    Les outils installés restent introuvables dans la session en cours tant que le PATH n'est pas relu :
