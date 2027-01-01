@@ -15,9 +15,11 @@ The game is driven only through the `sts2` MCP tools. Nothing is read from the s
 4. Combat: after each `combat_play_card`, re-read. Enemy `intent` and your `energy`/`block` change with every card.
 5. `end_turn` only when no useful card is playable (or playing more would hurt).
 
-Pacing: the mod queues actions, so a state read right after an action is stale. Pause ~1.5 s between cards (so the user can follow on screen), ~5 s after `combat_end_turn` and ~3 s after a screen change, then re-read. Play cards right to left when chaining several from one state; cards that add cards to the hand (Surins...) append at the end, re-read after them.
+Pacing: the mod queues actions, so a state read right after an action is stale. Pause ~1.8 s between cards (so the user can follow on screen), ~5 s after `combat_end_turn` (~28 s in co-op, the others must finish) and ~3 s after a screen change, then re-read. In co-op, `Play Phase: False` on a new round means the hand is not drawn yet: wait ~6 s more. Chaining several cards from one state: hand indices shift after each play, so play by descending index only when the order does not matter (pure block, pure damage on one target); when it does (draw first, Titos attack before Raser, Pendaison first), re-read between cards. Cards that add cards to the hand (Surins...) append at the end, re-read after them.
 
-After every fight: a short report in French — what happened, the turns that could have been played better (over-block, missed kill threshold, unused draw/poison), and the rule applied to the next fight.
+Waiting on teammates (co-op): the state keeps `Proceed: No` or the merchant open until everyone is done. Spam `mp_proceed_to_map` in bursts (5 calls, ~1 s apart) while waiting: it pings them in game. "Not in combat" after a play means the fight ended before your turn: harmless, re-read.
+
+After every fight, at every act end and at the run's end: a short report in French — what happened, the turns that could have been played better (over-block, missed kill threshold, unused draw/poison/potion), and the rule applied to the next fight. If the user asked for the reports on Discord, post each one there right after writing it (browser pane, message box of the channel, type then Return), never batch them.
 
 Before a fight against an enemy you do not know, or a card pick, read `references/bestiary.md` and `references/cards.md` (next to this file): known patterns, plans, card tiers. After each run, add what was learned there (new enemy, new card, corrected tier).
 
@@ -36,16 +38,18 @@ Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, 
 | `event` | `event_choose_option(option_index)`, `event_advance_dialogue` while `in_dialogue` |
 | `rest_site` | `rest_choose_option(option_index)`, `proceed_to_map` |
 | `shop`/`fake_merchant` | `shop_purchase(item_index)`, `proceed_to_map`. Blitz shop (`is_blitz`): free services limited by `choices_remaining`. Loop: pick → if the state becomes `rewards`/`card_select`, resolve it (claim, pick card, confirm) → re-read, you are back in the shop → pick again, until `choices_remaining` is 0. Only then `proceed_to_map`: it closes the shop for good and starts the elite. |
-| `treasure` | `treasure_claim_relic(0)` once per relic listed (the list shrinks, always index 0), then `proceed_to_map`. Every relic in the chest is yours. |
-| `card_select` | `deck_select_card`, `deck_confirm_selection`, `deck_cancel_selection`. A pick of N cards auto-confirms after the Nth select; a single pick shows a preview to confirm. |
+| `treasure` | `treasure_claim_relic(0)` once per relic listed (the list shrinks, always index 0), then `proceed_to_map`. Every relic in the chest is yours. Co-op chest is a bid per round: `mp_treasure_claim_relic` answers "unknown" and the state does not show who got what. Ask the user for the relics on screen, say which one you want (HP/energy/Scandale first), and let them click it if the bid did not register. |
+| `card_select` | `deck_select_card`, `deck_confirm_selection`, `deck_cancel_selection`. A pick of N cards auto-confirms after the Nth select; a single pick shows a preview to confirm. Also used for in-combat pile picks and upgrade picks (`combat_select_card` fails there). |
 | `bundle_select` | `bundle_select`, `bundle_confirm_selection`, `bundle_cancel_selection` |
 | `relic_select` | `relic_select(index)`, `relic_skip` |
 | `crystal_sphere` | `crystal_sphere_set_tool`, `crystal_sphere_click_cell`, `crystal_sphere_proceed` |
-| `game_over` | `menu_select("main_menu")` |
+| `game_over` | `menu_select("main_menu")`. In co-op the victory screen is an `overlay` (`NGameOverScreen`) closed by hand. |
 
 Co-op house rule (Loïc): if a "Scandale" is offered (card, relic or event reward), take it, whatever the alternatives.
 
-Co-op: same tools prefixed `mp_` (`mp_get_game_state`, `mp_combat_play_card`, `mp_map_vote`...). `mp_combat_end_turn` is a vote; `mp_combat_undo_end_turn` retracts it. Wait for the host/partner when the state says the action is not yours.
+Co-op: same tools prefixed `mp_` (`mp_get_game_state`, `mp_combat_play_card`, `mp_map_vote`...). `mp_combat_end_turn` is a vote; `mp_combat_undo_end_turn` retracts it. Wait for the host/partner when the state says the action is not yours. Events: `mp_event_advance_dialogue` until options appear; "Poursuivre" after a boss relic is a separate vote.
+
+Co-op role (support, when asked or when the team already has damage): team debuffs before own damage — Vulnérable (Tope là), Affaibli (Porte-mort), Amoindrir (doubles both for everyone), Fatalité as the safety net on elites and bosses. Cards that depend on acting before teammates (Enfers: counts their damage during your turn) only work when the others are not `READY` yet: skip them at pick time, play them only if the state shows teammates still playing. Watch teammates' HP in the party block: when one is low, spend energy on the collective Affaibli rather than on your own extra block.
 
 ## Strategy (default, adjust to the character)
 
@@ -58,14 +62,16 @@ Combat, every turn, in this order:
 6. Poison early in long fights (elites, bosses): 4 poison on turn 1 is 10 damage for free.
 7. Kill order: the enemy that dies this turn first, else the one that scales fastest (highest Ritual/Strength gain per turn), from turn 1. Never split damage between two enemies.
 7b. Random-target effects (lightning orbs, Activation double...) only when one enemy is left, or to finish one.
-8. Potions: use them freely in elite and boss fights, and before the turn becomes desperate; a potion unused at the run's end was wasted.
+8. Potions: use them freely in elite and boss fights, and before the turn becomes desperate; a potion unused at the run's end was wasted. Offensive potions (Force, Vigueur) on a turn with several attacks in hand, never on a one-attack turn; Potion d'entrave / Affaibli on the biggest attack turn; block potions on the turn the block is already decent; a free-card potion (Compétence, Attaque) whenever there is spare energy. With Fatalité: the turn is won once Fatalité ≥ remaining HP, block only what is needed after that.
 9. Below 40 % HP against a non-trivial fight, prioritise survival over tempo, within rules 2–4.
 
 10. Death effects: an enemy whose status says it hurts you when it dies (Géant de la Cascade: Éruption de vapeur, grows every turn, hits at the end of your next turn as an attack, blockable) is not dead when its HP hit 0: it becomes invulnerable for one turn and explodes. Kill it only with HP + block in hand above that number, or hold the kill and block. Putrilimaces (Affamé): each kill stuns the others and gives them +4 Force, so kill one per turn and use the stun turns to hit.
 
-Mod pitfalls: enemy ids are renumbered after a death (`X_1` becomes `X_0`), re-read the state after every kill before targeting. Displayed card damage includes your Weak but not the enemy's Vulnerable. `rewards_claim` on a card reward opens `card_reward`, on a relic/potion it is immediate; the list shrinks after each claim, so claim index 0 repeatedly. `Coup de boule`'s `card_select` lists the discard pile only. An enemy death effect can leave the enemy alive with huge HP for one turn (`999999999`): that is the death blow, not a bug.
+Mod pitfalls: enemy ids are renumbered after a death (`X_1` becomes `X_0`), re-read the state after every kill before targeting. Displayed card damage includes your Force and your Weak but not the enemy's Vulnerable. Enemy intent damage already includes its Force: do not add it again. `rewards_claim` on a card reward opens `card_reward`, on a relic/potion it is immediate; the list shrinks after each claim, so claim index 0 repeatedly. `Coup de boule`'s `card_select` lists the discard pile only. An enemy death effect can leave the enemy alive with huge HP for one turn (`999999999`): that is the death blow, not a bug.
 
-Card-specific traps: "Ma vie pour toi" (Titos) only absorbs damage up to Titos's own HP, at 1 HP it is almost nothing.
+Card-specific traps: "Ma vie pour toi" (Titos) only absorbs attack damage up to Titos's own HP, at 1 HP it is almost nothing, and it does not stop status damage (Brûlure, Érosion in hand at end of turn: count 2–12 HP per status card you cannot shed). Feed Titos (Garde du corps, Râblure) before a big attack turn. Pendaison: every copy played on the same enemy doubles the next ones, so it is played first, every time it is in hand, never kept. Enemy keywords: Dur à cuire N (each hit reduced by N: cheap hits lose, big hits win), Artéfact (burn it with cheap attacks before applying debuffs), Blindage (block that decays each turn, Fatalité ignores it), Rempart (huge block once, hit the other enemy), Étincelle vitale / revives (plan the second kill), Présence érosive (every 6 cards played adds an Érosion: fewer, bigger cards on that boss).
+
+Enchantments on reward cards (Glamour, Célérité, ...): a keyword grafted on the card, shown in its name. Glamour = Écho once per fight (good), "maudit" variants add a Curse (skip).
 
 Deck building:
 - Acts 1–2: take damage and scaling (strength, dexterity, draw, energy). Early attacks that hit hard matter more than defensive cards.
@@ -78,7 +84,7 @@ Map:
 - Always path through a rest site before the boss; use it to upgrade if HP > 60 %, rest otherwise.
 - Shops are good when gold > 150 or a card removal is needed.
 
-Blitz: no map and no gold; rooms chain automatically after `proceed_to_map`. Neow offers 3 picks from 15: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Priority: reliable targeted damage, then draw, then passive block (ice orbs, block-on-play). Never an energy card (Supercritique, TURBO) without card draw behind it: it stays in hand. Single-target damage beats random-target damage, the first fights have two enemies. Fewer rooms means fewer fixes later: avoid speculative picks. At the Blitz merchant (3 free services), prefer what raises the deck's power now — upgrades, upgraded card reward, relic — over removing a Strike: the run is too short for a thin deck to pay off. The elite comes right after the merchant: arrive with damage, not only block.
+Blitz: no map and no gold; rooms chain automatically after `proceed_to_map`. Neow offers 3 picks from 15: choose a coherent package (one damage plan, one defence plan), not the strongest card in isolation. Priority: reliable targeted damage, then draw, then passive block (ice orbs, block-on-play). Never an energy card (Supercritique, TURBO) without card draw behind it: it stays in hand. Single-target damage beats random-target damage, the first fights have two enemies. Fewer rooms means fewer fixes later: avoid speculative picks. At the Blitz merchant (3 free services), priority: relic > rare card > upgraded card > upgrades > removal; the run is too short for a thin deck to pay off. Take all three every time, then proceed. The elite comes right after the merchant: arrive with damage, not only block.
 
 Blitz character select (`menu_screen: blitz_character_select`): `menu_select(<character id>)`, optional `menu_select("ascension:<n>")` (0 to `max_ascension`), then `menu_select("embark")`. `ascension` in the state is the one that will be used.
 

@@ -47,9 +47,37 @@ Tiers are for Blitz and early acts with a starter deck: S take always, A take, B
 
 Orbs: Lightning passive 3 / evoke 8 on a **random** enemy. With two enemies, count on it landing on the wrong one.
 
-## Le Soldat de Fer — La Fatalité (Necrobinder) notes from run 1
+## La Tisse-Mort (Necrobinder)
 
-Titos ("Ma vie pour toi") only absorbs up to its own HP: at 1 HP it blocks 1 damage. Feed it (Fossoyeur, Stimulation) or ignore it; slow Fatalité cards lose the first two fights.
+Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP it blocks 1. Feed it (Garde du corps, Râblure, Fossoyeur) before big attack turns. Solo Blitz: slow Fatalité cards lose the first two fights. Co-op: Fatalité is the safety net on every elite/boss, support debuffs come first.
+
+| Card | Cost | Effect | Tier | Why |
+|---|---|---|---|---|
+| Tope là(+) | 2 | Titos 13 dmg + Vulnérable 3 on all | S | Team-wide ×1.5 for three turns; play the turn before the team's burst. |
+| Amoindrissement(+) | 1 | 12 (14) dmg, doubles Vulnérable and Affaibli 2 (3) turns | S | With Tope là and Porte-mort the whole team hits ×2 and takes half. |
+| Pestilence(+) | 1 | 16 Fatalité, draw 2 | S | Draw plus net. |
+| Porte-mort(+) | 2 | 26 Fatalité + Affaibli 1 on all | S | Collective defence; use on the biggest attack turn. |
+| Anti-pulsation(+) | 1 | 6 block, 11 Fatalité on all | A | Block that also advances the net. |
+| Fossoyeur+ | 1 | 11 block, adds an Âme to draw | A | |
+| Mort-vivant(+) | 0 | 7 (9) block, copies itself to discard | A | Free block that multiplies; great against Présence érosive. |
+| Cacophonie | 1 | after N cards drawn by anyone, 66 dmg random | A | Play early in long fights, counts every player's draws. |
+| Raser(+) | 2 | Titos 12 (16) dmg, 0 if Titos attacked this turn | A | After Déchaînement/Tope là it is free. |
+| Déchaînement+ | 1 | Titos 9 + Titos HP dmg | A | Best with a fed Titos. |
+| Pendaison | 1 | 10 dmg, doubles all later Pendaison on that enemy | A | Play it first every time, never keep it. |
+| Drain de puissance(+) | 1 | 12 dmg, upgrades 3 random discard cards | B+ | Snowballs with Dent de rasoir. |
+| Décomposition+ | 1 | Éthéré, draw 4 | B | Risky against Érosion-giving bosses. |
+| Déflagration tombale | 1 | 6 dmg, retrieve a discard card, exhaust | B | Dead with an empty discard. |
+| Eidolon+ | 1 | play all Éthéré cards in exhaust | B | Only with Décomposition exhausted. |
+| Feu follet | 0 | +1 energy, exhaust | B | Fine from a Potion de compétence. |
+| Enfers | 2 | teammates' damage this turn → Fatalité | X in co-op | Needs teammates still playing; usually wasted since Claude acts last. |
+
+## Relics (co-op Blitz run)
+
+Dent de rasoir (every played card upgraded for the fight: S), Boucle de cape (block per card in hand), Mannequin d'entraînement (+3 on Frappe cards), Sac de billes (Vulnérable 1 at start), Sablier de mercure (3 AoE per turn), Pétard de fête (9 AoE at start), Ancre (10 block at start), Masque rouge, Tige de tungstène (−1 per HP loss, also on Érosion), Flûte en os (2 block when Titos attacks), Fraise, Akabeko, Ceinture à potions, Sang de Paël (draw +1), Bois bénis (+1 energy, 3 Hébété). Anneau arc-en-ciel wanted but lost at a co-op bid.
+
+## Potions (co-op run)
+
+Fortifiant (triple block), Don de Mazaleth, Potion d'entrave (−7 Force on all, one turn: use on the biggest attack turn), Sérum de stabilité (retain hand 2 turns), Potion de compétence (free Skill), Potion de vantardise (+10 Force one turn: only with 3+ attacks in hand).
 
 ## Relics seen
 
