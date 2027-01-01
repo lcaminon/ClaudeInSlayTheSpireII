@@ -1,15 +1,16 @@
 <#
 .SYNOPSIS
-    Manage the STS2_MCP mod: status, enable, disable, rebuild, setup.
+    Manage the STS2_MCP mod: status, enable, disable, rebuild, setup, auto start of Claude.
 .PARAMETER Command
     status  : game path, game version, mod installed/enabled, HTTP bridge reachable.
     enable  : move the mod from mods-disabled/ back into mods/.
     disable : move the mod from mods/ into mods-disabled/ (game must be closed).
     rebuild : dotnet build against the installed game, then install (game must be closed).
+    autostart-on / autostart-off : the mod opens Claude with /sts2:auto when the game starts, or not.
     setup   : create the Python venv and install the MCP server dependencies, then rebuild.
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet("status", "enable", "disable", "rebuild", "setup")]
+    [Parameter(Mandatory)][ValidateSet("status", "enable", "disable", "rebuild", "setup", "autostart-on", "autostart-off")]
     [string]$Command
 )
 
@@ -72,6 +73,7 @@ function Assert-DotnetSdk
 $gameDir = Get-GameDir
 $modsDir = Join-Path $gameDir "mods"
 $disabledDir = Join-Path $gameDir "mods-disabled"
+$autoStartFile = Join-Path $modsDir "STS2_MCP.autostart"  # holds the plugin folder; read by the mod
 
 function Move-ModFiles($from, $to)
 {
@@ -114,8 +116,20 @@ switch ($Command)
             ModDisabled  = $disabled
             GameRunning  = $running
             HttpBridge   = $bridge
+            AutoStart    = Test-Path $autoStartFile
             Venv         = Test-Path (Join-Path $pluginRoot ".venv\Scripts\python.exe")
         } | Format-List
+    }
+    "autostart-on"
+    {
+        if (-not (Test-Path (Join-Path $modsDir "STS2_MCP.dll"))) { throw "The mod is not installed: run setup first." }
+        Set-Content $autoStartFile $pluginRoot -Encoding UTF8
+        Write-Host "Auto start on: Claude opens with the game, from $pluginRoot"
+    }
+    "autostart-off"
+    {
+        Remove-Item $autoStartFile -ErrorAction SilentlyContinue
+        Write-Host "Auto start off."
     }
     "enable"
     {

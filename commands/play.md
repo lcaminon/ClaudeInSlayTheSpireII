@@ -8,6 +8,8 @@ Load the `sts2-player` skill and follow its play loop, including the run journal
 
 Request: $ARGUMENTS (empty means: continue whatever is on screen; if on the main menu, ask which character and mode before starting).
 
+If this session is in auto mode (`/sts2:auto`), call `auto_leave` first.
+
 Rules of engagement:
 - Read the state with `get_game_state` before every decision; never act from memory of a previous state.
 - One action per tool call, then re-read. In combat, stop and re-read after every card.
