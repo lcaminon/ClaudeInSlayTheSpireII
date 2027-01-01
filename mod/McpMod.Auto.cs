@@ -188,19 +188,27 @@ public static partial class McpMod
     private static readonly Color AutoWaitingColor = new(0.72f, 0.45f, 0.10f, 0.95f);
     private static readonly Color AutoPlayingColor = new(0.13f, 0.50f, 0.27f, 0.95f);
 
+    private static readonly Vector2 AutoButtonSize = new(104f, 56f);
+
+    private enum AutoLook { Absent, Ready, Playing, Waiting }
+
     private static CanvasLayer? _autoLayer;
     private static Button? _autoButton;
+    private static Control? _autoIcon;
     private static StyleBoxFlat? _autoStyle;
+    private static AutoLook _autoLook;
     private static long _autoNextRefresh;
 
-    /// <summary>Called every frame; does its work four times a second.</summary>
+    /// <summary>Called every frame: turns the wheel, and four times a second checks the rest.</summary>
     private static void UpdateAutoButton()
     {
         long now = System.Environment.TickCount64;
-        if (now < _autoNextRefresh) return;
-        _autoNextRefresh = now + 250;
         try
         {
+            if (_autoLook == AutoLook.Waiting && _autoIcon != null && GodotObject.IsInstanceValid(_autoIcon))
+                _autoIcon.QueueRedraw();
+            if (now < _autoNextRefresh) return;
+            _autoNextRefresh = now + 250;
             if (_autoButton == null || !GodotObject.IsInstanceValid(_autoButton)) CreateAutoButton();
             RefreshAutoButton();
         }
@@ -214,20 +222,70 @@ public static partial class McpMod
     private static void CreateAutoButton()
     {
         _autoStyle = new StyleBoxFlat { BgColor = AutoAbsentColor, BorderColor = Colors.White };
-        _autoStyle.SetCornerRadiusAll(10);
-        _autoStyle.ContentMarginLeft = _autoStyle.ContentMarginRight = 16;
-        _autoStyle.ContentMarginTop = _autoStyle.ContentMarginBottom = 8;
+        _autoStyle.SetCornerRadiusAll(12);
 
         // No focus: keyboard and controller input must never reach the button by accident.
-        _autoButton = new Button { Name = "ClaudeAutoButton", FocusMode = Control.FocusModeEnum.None };
+        _autoButton = new Button
+        {
+            Name = "ClaudeAutoButton",
+            FocusMode = Control.FocusModeEnum.None,
+            CustomMinimumSize = AutoButtonSize
+        };
         foreach (string state in new[] { "normal", "hover", "pressed" })
             _autoButton.AddThemeStyleboxOverride(state, _autoStyle);
-        _autoButton.AddThemeFontSizeOverride("font_size", 22);
         _autoButton.Pressed += ToggleAuto;
+
+        // Drawn by hand: the mod ships no image, and the game's fonts may lack such symbols.
+        _autoIcon = new Control { Name = "Icon", MouseFilter = Control.MouseFilterEnum.Ignore, Size = AutoButtonSize };
+        _autoIcon.Draw += DrawAutoIcon;
+        _autoButton.AddChild(_autoIcon);
 
         _autoLayer = new CanvasLayer { Name = "ClaudeAutoLayer", Layer = 100 };
         _autoLayer.AddChild(_autoButton);
         ((SceneTree)Engine.GetMainLoop()).Root.AddChild(_autoLayer);
+    }
+
+    /// <summary>A robot, then what the button says of it: cross (absent), play, pause or a turning wheel.</summary>
+    private static void DrawAutoIcon()
+    {
+        if (_autoIcon is not { } icon) return;
+        Color ink = Colors.White;
+        Color hole = _autoStyle?.BgColor ?? AutoAbsentColor;
+        hole.A = 1f;
+
+        // Robot, centred on (32, 29)
+        icon.DrawLine(new Vector2(32, 12), new Vector2(32, 19), ink, 3f, true);
+        icon.DrawCircle(new Vector2(32, 11), 3.5f, ink);
+        icon.DrawRect(new Rect2(12, 26, 4, 10), ink);
+        icon.DrawRect(new Rect2(48, 26, 4, 10), ink);
+        icon.DrawRect(new Rect2(18, 18, 28, 26), ink);
+        icon.DrawCircle(new Vector2(26, 28), 3.5f, hole);
+        icon.DrawCircle(new Vector2(38, 28), 3.5f, hole);
+        icon.DrawRect(new Rect2(25, 36, 14, 3), hole);
+
+        // Symbol, centred on (76, 28)
+        var centre = new Vector2(76, 28);
+        switch (_autoLook)
+        {
+            case AutoLook.Absent:
+                var cross = new Color(1f, 0.35f, 0.3f);
+                icon.DrawLine(centre + new Vector2(-9, -9), centre + new Vector2(9, 9), cross, 5f, true);
+                icon.DrawLine(centre + new Vector2(-9, 9), centre + new Vector2(9, -9), cross, 5f, true);
+                break;
+            case AutoLook.Ready:
+                icon.DrawColoredPolygon(
+                    new[] { centre + new Vector2(-9, -12), centre + new Vector2(12, 0), centre + new Vector2(-9, 12) }, ink);
+                break;
+            case AutoLook.Playing:
+                icon.DrawRect(new Rect2(centre + new Vector2(-10, -12), new Vector2(7, 24)), ink);
+                icon.DrawRect(new Rect2(centre + new Vector2(3, -12), new Vector2(7, 24)), ink);
+                break;
+            case AutoLook.Waiting:
+                float turn = System.Environment.TickCount64 % 1000 / 1000f * Mathf.Tau;
+                icon.DrawArc(centre, 11f, 0f, Mathf.Tau, 32, new Color(1f, 1f, 1f, 0.3f), 4f, true);
+                icon.DrawArc(centre, 11f, turn, turn + Mathf.Tau * 0.3f, 16, ink, 4f, true);
+                break;
+        }
     }
 
     private static void RefreshAutoButton()
@@ -251,34 +309,32 @@ public static partial class McpMod
         _autoLayer.Visible = on || inRun;
         if (!_autoLayer.Visible) return;
 
-        (string text, string tip, Color color) = (on, presence) switch
+        (_autoLook, string tip, Color color) = (on, presence) switch
         {
-            (true, "playing") => ("Claude joue\u00a0: reprendre la main",
-                "Cliquer pour arrêter Claude tout de suite.", AutoPlayingColor),
-            (true, _) => ("Auto\u00a0: en attente de Claude",
-                "Aucune session Claude ne répond. Lancer /sts2:auto dans Claude Code, ou cliquer pour annuler.", AutoWaitingColor),
-            (false, "ready") => ("Auto\u00a0: laisser jouer Claude",
+            (true, "playing") => (AutoLook.Playing,
+                "Claude joue. Cliquer pour l'arrêter tout de suite et reprendre la main.", AutoPlayingColor),
+            (true, _) => (AutoLook.Waiting,
+                "En attente de Claude. Si rien ne vient, lancer /sts2:auto dans Claude Code, ou cliquer pour annuler.", AutoWaitingColor),
+            (false, "ready") => (AutoLook.Ready,
                 "Claude est prêt. Cliquer pour lui confier la partie.", AutoReadyColor),
-            _ => ("Auto\u00a0: Claude absent",
-                "Lancer /sts2:auto dans Claude Code pour que Claude réponde à ce bouton.", AutoAbsentColor)
+            _ => (AutoLook.Absent,
+                "Claude est absent. Lancer /sts2:auto dans Claude Code pour qu'il réponde à ce bouton.", AutoAbsentColor)
         };
         if (!on && !string.IsNullOrWhiteSpace(note)) tip = $"Claude a rendu la main\u00a0: {note}\n{tip}";
 
-        _autoButton.Text = text;
+        bool absent = _autoLook == AutoLook.Absent;
         _autoButton.TooltipText = tip;
         _autoStyle.BgColor = color;
-
-        // Nobody listens: faded and without border, so it cannot be taken for a button that answers.
-        bool absent = !on && presence != "ready";
         _autoStyle.SetBorderWidthAll(absent ? 0 : 2);
-        var textColor = absent ? new Color(1f, 1f, 1f, 0.55f) : Colors.White;
-        foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
-            _autoButton.AddThemeColorOverride(state, textColor);
+        if (_autoIcon != null)
+        {
+            _autoIcon.Modulate = new Color(1f, 1f, 1f, absent ? 0.6f : 1f);
+            _autoIcon.QueueRedraw();
+        }
 
         // Right edge, under the top bar and above the end turn button.
         Vector2 screen = _autoButton.GetViewport().GetVisibleRect().Size;
-        Vector2 size = _autoButton.GetCombinedMinimumSize();
-        _autoButton.Size = size;
-        _autoButton.Position = new Vector2(screen.X - size.X - 16, screen.Y * 0.2f);
+        _autoButton.Size = AutoButtonSize;
+        _autoButton.Position = new Vector2(screen.X - AutoButtonSize.X - 16, screen.Y * 0.2f);
     }
 }

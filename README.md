@@ -51,12 +51,19 @@ Prérequis : Windows, le jeu sur Steam en branche bêta (v0.115+), [Git](https:/
 Un bouton à droite de l'écran, visible pendant une partie, confie la partie à Claude et la reprend.
 
 1. Dans Claude Code, lancer `/sts2:auto` et laisser la session ouverte. Elle attend le bouton sans consommer de tokens.
-2. En jeu, cliquer sur **Auto : laisser jouer Claude**. Le bouton passe au vert et Claude joue depuis l'écran courant.
+2. En jeu, cliquer sur le robot avec le symbole lecture. Le bouton passe au vert, avec le symbole pause, et Claude joue depuis l'écran courant.
 3. Cliquer à nouveau pour reprendre la main. Une carte déjà lancée se termine, rien d'autre ne part, même au milieu d'un tour. Claude résume ce qu'il a joué puis se remet en attente.
 
 Pour les choix hors combat (récompenses, coffres, reliques, événements, repos, marchand), Claude relit ce que tu as pris et refusé depuis le début de la partie et joue au plus proche de tes habitudes. Cet historique vient du jeu lui-même : le mod n'enregistre rien, et il disparaît avec la partie.
 
-Le bouton est bleu avec un bord blanc quand Claude écoute, et gris, effacé et sans bord quand aucune session n'écoute. Orange signifie que le mode est activé mais qu'aucune session Claude ne répond. Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué, et n'en lance jamais une nouvelle.
+Le bouton montre un robot et un symbole :
+
+- lecture, fond bleu : Claude écoute, cliquer pour lui confier la partie ;
+- pause, fond vert : Claude joue, cliquer pour reprendre la main ;
+- roue qui tourne, fond orange : le mode est activé, mais aucune session Claude ne répond encore ;
+- croix, gris effacé : aucune session Claude n'écoute.
+
+Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué, et n'en lance jamais une nouvelle.
 
 Pour que Claude ne reste pas bloqué sur une demande d'autorisation pendant une absence, les outils du jeu doivent être autorisés. C'est fait si Claude Code est ouvert dans le dossier cloné (`.claude/settings.json`). Ailleurs, ajouter `"mcp__plugin_sts2_sts2__*"` à `permissions.allow` dans ses réglages.
 
