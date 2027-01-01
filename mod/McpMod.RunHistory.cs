@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using Godot;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
@@ -14,12 +16,14 @@ namespace STS2_MCP;
 
 /// <summary>
 /// The choices made so far in the current run, one line per floor, read from the history the game
-/// itself keeps for the run. Nothing is stored here but the floors where a client played.
+/// itself keeps for the run. Nothing is stored here but the floors where a client played, in one small file
+/// that the next run overwrites, so that they survive "save and quit".
 /// </summary>
 public static partial class McpMod
 {
     private static readonly HashSet<int> _clientFloors = new();
     private static RunState? _clientFloorsRun;
+    private const string ClientFloorsFileName = "STS2_MCP.run";  // in the game's user data folder
 
     private static int HistoryFloor()
     {
@@ -32,18 +36,43 @@ public static partial class McpMod
     {
         if (floor <= 0 || CurrentRunState() is not { } run) return;
         SyncClientFloors(run);
-        _clientFloors.Add(floor);
+        if (_clientFloors.Add(floor)) SaveClientFloors(run);
     }
 
     private static RunState? CurrentRunState() =>
         RunManager.Instance is { IsInProgress: true } manager ? manager.DebugOnlyGetState() : null;
 
+    /// <summary>A run that is resumed is a new object with the same seed: its floors come back from the file.</summary>
     private static void SyncClientFloors(RunState run)
     {
         if (ReferenceEquals(run, _clientFloorsRun)) return;
         _clientFloorsRun = run;
         _clientFloors.Clear();
+        try
+        {
+            string path = ClientFloorsPath();
+            if (!File.Exists(path)) return;
+            string[] lines = File.ReadAllLines(path);
+            if (lines.Length < 2 || lines[0] != run.Rng.StringSeed) return;
+            foreach (string part in lines[1].Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                // A floor ahead of the run comes from an earlier try on the same seed.
+                if (int.TryParse(part, out int floor) && floor <= run.TotalFloor) _clientFloors.Add(floor);
+            }
+        }
+        catch (Exception ex) { GD.PrintErr($"[STS2 MCP] Could not read {ClientFloorsFileName}: {ex.Message}"); }
     }
+
+    private static void SaveClientFloors(RunState run)
+    {
+        try
+        {
+            File.WriteAllText(ClientFloorsPath(), $"{run.Rng.StringSeed}\n{string.Join(' ', _clientFloors)}\n");
+        }
+        catch (Exception ex) { GD.PrintErr($"[STS2 MCP] Could not write {ClientFloorsFileName}: {ex.Message}"); }
+    }
+
+    private static string ClientFloorsPath() => Path.Combine(OS.GetUserDataDir(), ClientFloorsFileName);
 
     private static void HandleGetRunHistory(HttpListenerRequest request, HttpListenerResponse response)
     {

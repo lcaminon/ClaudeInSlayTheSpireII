@@ -54,7 +54,7 @@ Un bouton à droite de l'écran, visible pendant une partie, confie la partie à
 2. En jeu, cliquer sur le robot avec le symbole lecture. Le bouton passe au vert, avec le symbole pause, et Claude joue depuis l'écran courant.
 3. Cliquer à nouveau pour reprendre la main. Une carte déjà lancée se termine, rien d'autre ne part, même au milieu d'un tour. Claude résume ce qu'il a joué puis se remet en attente.
 
-Pour les choix hors combat (récompenses, coffres, reliques, événements, repos, marchand), Claude relit ce que tu as pris et refusé depuis le début de la partie et joue au plus proche de tes habitudes. Cet historique vient du jeu lui-même : le mod n'enregistre rien, et il disparaît avec la partie.
+Pour les choix hors combat (récompenses, coffres, reliques, événements, repos, marchand), Claude relit ce que tu as pris et refusé depuis le début de la partie et joue au plus proche de tes habitudes. Cet historique vient du jeu lui-même. Le mod ne note que les étages joués par Claude, dans un petit fichier remplacé à chaque partie, pour les retrouver après « sauvegarder et quitter ».
 
 Le bouton montre un robot et un symbole :
 

@@ -1050,7 +1050,7 @@ Switching is rejected during a run. Deleting the active profile is rejected; swi
 
 ## Run history
 
-`GET /api/v1/run_history?from_floor=1`: plain text, one line per floor of the current run, from the history the game keeps in the run itself. `+` taken, `-` refused. `[Claude]` marks the floors where an action came through this API since the game was started. 409 when no run is in progress.
+`GET /api/v1/run_history?from_floor=1`: plain text, one line per floor of the current run, from the history the game keeps in the run itself. `+` taken, `-` refused. `[Claude]` marks the floors where an action came through this API, also after the run was saved and resumed. 409 when no run is in progress.
 
 ---
 
