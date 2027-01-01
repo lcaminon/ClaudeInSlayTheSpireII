@@ -26,6 +26,12 @@ Tiers are for Blitz and early acts with a starter deck: S take always, A take, B
 | Ravage | 1 | play top card and exhaust it | C | |
 | Pacte conclu | 0 | 18 AoE if 3+ exhausted | X | No exhaust engine. |
 
+## Co-op
+
+| Card | Cost | Effect | Tier | Why |
+|---|---|---|---|---|
+| Scandale(+) | 0 | 9 (13) dmg, adds a copy to EVERY player's discard | S (house rule) | Loïc's rule: always take it in co-op. Free damage that spreads to the whole team; play it every time it shows up, it multiplies. |
+
 ## Le Défectueux (Defect)
 
 | Card | Cost | Effect | Tier | Why |
