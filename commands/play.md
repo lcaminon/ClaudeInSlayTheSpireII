@@ -1,10 +1,10 @@
 ---
 description: Play Slay the Spire 2 from the current screen until the run ends (or the user stops you)
 argument-hint: [character] [standard|blitz|daily|coop] [ascension]
-allowed-tools: mcp__plugin_sts2_sts2__*
+allowed-tools: mcp__plugin_sts2_sts2__*, Read, Write, Edit
 ---
 
-Load the `sts2-player` skill and follow its play loop.
+Load the `sts2-player` skill and follow its play loop, including the run journal it describes (`Logs/runs/<date>-<mode>-<character>.md` under the plugin folder): one entry per fight, written as soon as the fight ends, before the next room. At the run's end, say the journal's path and that `/sts2:review` can read it.
 
 Request: $ARGUMENTS (empty means: continue whatever is on screen; if on the main menu, ask which character and mode before starting).
 
