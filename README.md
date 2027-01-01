@@ -46,26 +46,46 @@ Prérequis : Windows, le jeu sur Steam en branche bêta (v0.115+), [Git](https:/
 - `/sts2:enable`, `/sts2:disable` : déplace le mod dans ou hors de `mods/` (jeu fermé).
 - `/sts2:rebuild` : recompile après un patch du jeu.
 
-## Mode auto
+## Mode auto : le bouton en jeu
 
-Un bouton à droite de l'écran, visible pendant une partie, confie la partie à Claude et la reprend.
+Pendant une partie, un petit robot s'affiche à droite de l'écran. Il confie la partie à Claude, par exemple le temps d'une pause, et la reprend à tout moment. En coop, chacun a son propre bouton, qui ne concerne que son personnage.
 
-1. Dans Claude Code, lancer `/sts2:auto` et laisser la session ouverte. Elle attend le bouton sans consommer de tokens.
-2. En jeu, cliquer sur le robot avec le symbole lecture. Le bouton passe au vert, avec le symbole pause, et Claude joue depuis l'écran courant.
-3. Cliquer à nouveau pour reprendre la main. Une carte déjà lancée se termine, rien d'autre ne part, même au milieu d'un tour. Claude résume ce qu'il a joué puis se remet en attente.
+Le bouton est installé avec le mod. Si le plugin était déjà installé avant son ajout : jeu fermé, `git pull` dans le dossier cloné, `/sts2:rebuild`, puis redémarrer Claude Code.
 
-Pour les choix hors combat (récompenses, coffres, reliques, événements, repos, marchand), Claude relit ce que tu as pris et refusé depuis le début de la partie et joue au plus proche de tes habitudes. Cet historique vient du jeu lui-même. Le mod ne note que les étages joués par Claude, dans un petit fichier remplacé à chaque partie, pour les retrouver après « sauvegarder et quitter ».
+### S'en servir
 
-Le bouton montre un robot et un symbole :
+1. Ouvrir Claude Code dans le dossier cloné et laisser la fenêtre ouverte. Claude attend le bouton sans consommer de tokens :
 
-- lecture, fond bleu : Claude écoute, cliquer pour lui confier la partie ;
-- pause, fond vert : Claude joue, cliquer pour reprendre la main ;
-- roue qui tourne, fond orange : le mode est activé, mais aucune session Claude ne répond encore ;
-- croix, gris effacé : aucune session Claude n'écoute.
+   ```powershell
+   cd <dossier cloné>
+   claude "/sts2:auto"
+   ```
 
-Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué, et n'en lance jamais une nouvelle.
+   Au premier lancement, accepter de faire confiance au dossier : ses réglages autorisent les outils du jeu, pour que Claude ne reste pas bloqué sur une demande d'autorisation.
 
-Pour que Claude ne reste pas bloqué sur une demande d'autorisation pendant une absence, les outils du jeu doivent être autorisés. C'est fait si Claude Code est ouvert dans le dossier cloné (`.claude/settings.json`). Ailleurs, ajouter `"mcp__plugin_sts2_sts2__*"` à `permissions.allow` dans ses réglages.
+2. En jeu, lancer ou reprendre une partie. Quand le robot est bleu, cliquer : Claude joue depuis l'écran courant.
+3. Cliquer à nouveau pour reprendre la main, même au milieu d'un tour. Une carte déjà lancée se termine, rien d'autre ne part. Claude résume ce qu'il a joué, puis se remet en attente.
+
+| Bouton | Ce qu'il veut dire | Un clic |
+|---|---|---|
+| ![Robot et croix, gris](docs/bouton-absent.png) | Aucune session Claude n'écoute : lancer `/sts2:auto` | active le mode, qui attend Claude |
+| ![Robot et lecture, bleu](docs/bouton-pret.png) | Claude écoute | lui confie la partie |
+| ![Robot et pause, vert](docs/bouton-joue.png) | Claude joue | rend la main tout de suite |
+| ![Robot et roue, orange](docs/bouton-attente.png) | Mode activé, mais aucune session ne répond encore | annule |
+
+### Comment Claude joue
+
+Hors combat (récompenses, coffres, reliques, événements, repos, marchand), Claude relit les choix faits depuis le début de la partie et suit les habitudes du joueur. En combat, il suit son propre skill.
+
+Cet historique vient du jeu. Le mod ne note que les étages joués par Claude, dans un petit fichier remplacé à chaque partie, pour les retrouver après « sauvegarder et quitter ».
+
+Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué. Il ne lance jamais une nouvelle partie et ne clique pas sur « Continuer » au menu.
+
+### Si ça ne marche pas
+
+- **Pas de bouton** : il n'apparaît que pendant une partie. S'il manque toujours, le mod est trop ancien : voir la mise à jour ci-dessus.
+- **Le robot garde sa croix** : vérifier que la session Claude Code est ouverte et que `/sts2:auto` y tourne.
+- **Claude s'arrête sur une demande d'autorisation** : Claude Code a été ouvert dans un autre dossier. Le rouvrir dans le dossier cloné, ou ajouter `"mcp__plugin_sts2_sts2__*"` à `permissions.allow` dans ses propres réglages.
 
 ## Contenu
 
