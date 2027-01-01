@@ -15,14 +15,14 @@ Numbers are Ascension 1–5 (co-op HP is scaled up for 3 players). Intents are r
 | Limon brindille S + M, Limon feuillu S (solo) | 7 / 26 / 11 | S attacks 4, the others add a status card (Englué: draw 1, exhaust), M then hits 11 | One AoE (Semence 12) kills both small ones on turn 1; the M dies on turn 2. 0 HP lost. |
 | Bourbelianes (solo) | 61 | 6×2, then 8 + Paralysie (attacks cost +1 next turn), then 16, repeat | On the Paralysie turn play skills and 1-cost attacks worth 2 energy (Détonation osseuse: damage and block). Block the 16. About 5 turns, 10–15 HP on a starter deck. |
 | Rampeluche (solo) | 57 | 4, buff +7 Force, 11, 11 | Hit on the buff turn, feed Titos (Garde du corps) before Déchaînement on the 11. 4 turns, 0 HP lost. |
-| Grignotin ×1 / ×2 (solo) | 42–46 | 12, 6 + block, 14, buff | Focus one; with two, a full-block turn on the double attack. Alone 2 turns, 1 HP; by two 6 turns, 24 HP. |
+| Grignotin ×1 / ×2 (solo) | 42–46 | 12, 6 + block, 14, buff | Focus one; with two, a full-block turn on the double attack, and finish the first one early: a kill missed by 1 cost 11 HP. Alone 2 turns, 1 HP; by two 6 turns, 24 HP. |
 | Limon brindille S + Limon feuillu S + Étrangleur (solo) | 7 / 15 / 55 | Étrangleur alternates Étreinte +3 (N damage at the end of your turn, blockable, before its attack) and 12 | Kill the two slimes on turns 1–2, then race: Étreinte grows every cycle. Block = Étreinte + attack. ~8 HP. |
 
 ## Act 1 — elites and boss
 
 | Enemy | HP | Pattern | Plan |
 |---|---|---|---|
-| La Tribu (boss, solo): Prêtre + 2 Disciples | 190 / 59 / 58 | Debuff turn 1, then 7–9 from the priest plus 2×2 to 4×2 and 7–10 from the Disciples | The Disciples leave when the priest dies: everything on the priest, AoE only as a bonus. Comète (Vulnérable 3) turn 2. Won in 7 turns, 62→27. |
+| La Tribu (boss, solo): Prêtre + 2 Disciples | 190 / 59 / 58 | Debuff turn 1, then 7–9 from the priest plus 2×2 to 4×2 and 7–10 from the Disciples | The Disciples leave when the priest dies: everything on the priest, AoE only as a bonus. Comète (Vulnérable 3) turn 2. Won in 7 turns, 62→27, of which 17 HP on turns 5–6 with the priest at 13 then 4 HP and no attack or stars in hand: keep a hit or 3 stars for the finish. |
 | Murène de l'effroi | 140 | 16, then 3×3 + buff (Vigueur +6/cycle), then 22, then debuff (Stratégique: permanent Vulnérable on you). Hurlement: stunned the first time it passes under 70 HP | Vulnerable it before the 3×3/buff turn, push it under 70 on one turn to skip the 22, and kill or potion before the debuff turn. Perfect block loses to Vigueur. |
 | Oizodon (co-op ×3) | 277 (81 solo) | Attack 21 (17 solo) + gains +1 Force per turn, alternates with a 3-hit | Block becomes priority from turn 4; Fatalité ≥ HP ends it regardless of the last hit. Solo: Pendaison, Délai+ then Moisson at 5 energy; 5 turns, 7 HP, no potion. |
 | Géant de la Cascade | 240 | Buff, then attack 15 + debuff (Affaibli) + buff, attack 10 + buff, **heal ~10** + buff, attack 20 + buff... Éruption de vapeur: starts at 15, +3 per turn; at 0 HP it becomes invulnerable, stunned, and hits you for that number (attack, blockable) at the end of your next turn | Burst on heal turns (nothing comes in), block on attack turns. Do not kill unless HP + block next turn > Éruption. Vulnérable + Gourdin/Scorie is the burst. |

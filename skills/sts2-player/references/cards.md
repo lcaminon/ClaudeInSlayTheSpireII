@@ -98,7 +98,7 @@ Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP i
 
 ## Le Régent (Regent)
 
-Stars stay from turn to turn, energy does not. Droit divin gives 3 stars at fight start. Forge N adds N damage to Lame souveraine (2 energy, kept in hand) and creates it if needed. Winning engine (A0, 2027-01-01): Forme du néant + Nostalgie, fed by Pléiades+, Comète+, Hors d'état+: the first card of the turn is free and comes back on top of the draw pile, and a draw card (Luminosité+) played after it gives a second play the same turn.
+Stars stay from turn to turn, energy does not: count them like energy and do not end a boss turn at 0 stars with a star attack about to be drawn. Droit divin gives 3 stars at fight start. Forge N adds N damage to Lame souveraine (2 energy, kept in hand) and creates it if needed. Winning engine (A0, 2027-01-01): Forme du néant + Nostalgie, fed by Pléiades+, Comète+, Hors d'état+: the first card of the turn is free and comes back on top of the draw pile, and a draw card (Luminosité+) played after it gives a second play the same turn.
 
 | Card | Cost | Effect | Tier | Why |
 |---|---|---|---|---|

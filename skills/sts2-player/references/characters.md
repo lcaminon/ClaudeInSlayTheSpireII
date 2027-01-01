@@ -26,3 +26,4 @@ Append a dated line at each review, never rewrite the old ones.
 
 - 2027-01-01 — La Tisse-Mort. Fatalité turns every boss into a count that can be planned two turns ahead, and Pendaison rewards setting up one big turn instead of trading hits. Biased: it is the only character won with so far.
 - 2027-01-01 — Le Régent, just ahead of La Tisse-Mort. Two resources to plan (energy and stars), and Forme du néant + Nostalgie turns each turn into a small puzzle: which card comes back, which one goes free. Less biased than before (two characters won), but on one A0 run with excellent relics.
+- 2027-01-01, after the turn-by-turn review — unchanged: Le Régent. The review shows the win came from the Forme du néant engine found at the act 2 merchant and from the relics; before it (acts 1–2) the starter Régent lost more HP per fight than the Tisse-Mort did. The preference is for the engine's puzzle, not for its safety.
