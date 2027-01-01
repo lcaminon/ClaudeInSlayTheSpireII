@@ -43,6 +43,8 @@ Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, 
 | `crystal_sphere` | `crystal_sphere_set_tool`, `crystal_sphere_click_cell`, `crystal_sphere_proceed` |
 | `game_over` | `menu_select("main_menu")` |
 
+Co-op house rule (Loïc): if a "Scandale" is offered (card, relic or event reward), take it, whatever the alternatives.
+
 Co-op: same tools prefixed `mp_` (`mp_get_game_state`, `mp_combat_play_card`, `mp_map_vote`...). `mp_combat_end_turn` is a vote; `mp_combat_undo_end_turn` retracts it. Wait for the host/partner when the state says the action is not yours.
 
 ## Strategy (default, adjust to the character)
