@@ -6,7 +6,7 @@ Plugin Claude Code : Claude joue à Slay the Spire 2 (parties complètes, Blitz,
 
 1. `pwsh scripts/mod.ps1 setup` : crée le venv Python, compile le mod contre le jeu installé et le copie dans `mods/`.
 2. Lancer le jeu une fois, Paramètres → Mods, cocher **STS2 MCP**, redémarrer le jeu.
-3. Charger le plugin dans Claude Code : `claude --plugin-dir "D:\Projets Low\ClaudeInSlayTheSpireII"` (ou l'ajouter comme marketplace local).
+3. Charger le plugin dans Claude Code : `claude --plugin-dir <dossier du dépôt>` (ou l'ajouter comme marketplace local).
 
 ## Commandes
 
