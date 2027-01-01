@@ -49,7 +49,7 @@ Orbs: Lightning passive 3 / evoke 8 on a **random** enemy. With two enemies, cou
 
 ## La Tisse-Mort (Necrobinder)
 
-Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP it blocks 1. Feed it (Garde du corps, Râblure, Fossoyeur) before big attack turns. Solo Blitz: slow Fatalité cards lose the first two fights. Co-op: Fatalité is the safety net on every elite/boss, support debuffs come first.
+Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP it blocks 1. Feed it (Garde du corps, Râblure, Fossoyeur) before big attack turns. Solo Blitz: slow Fatalité cards lose the first two fights, so open with damage and Titos cards (Claquement, Exaction, Râblure won the run) and add Fatalité from the first merchant on; every boss and elite of acts 2–3 died by Fatalité. Winning engine (A1, 2027-01-01): Pendaison+ ×2, Létalité+, Délai+ → Moisson+, Pestilence/Porte-mort, Âmes to cycle. Co-op: Fatalité is the safety net on every elite/boss, support debuffs come first.
 
 | Card | Cost | Effect | Tier | Why |
 |---|---|---|---|---|
@@ -63,7 +63,17 @@ Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP i
 | Cacophonie | 1 | after N cards drawn by anyone, 66 dmg random | A | Play early in long fights, counts every player's draws. |
 | Raser(+) | 2 | Titos 12 (16) dmg, 0 if Titos attacked this turn | A | After Déchaînement/Tope là it is free. |
 | Déchaînement+ | 1 | Titos 9 + Titos HP dmg | A | Best with a fed Titos. |
-| Pendaison | 1 | 10 dmg, doubles all later Pendaison on that enemy | A | Play it first every time, never keep it. |
+| Pendaison(+) | 1 | 10 (13) dmg, doubles all later Pendaison on that enemy | S on bosses | Play it first every time, never keep it. 13, 26, 52, 104 before Létalité and Vulnérable: two copies and Âmes to cycle end a 512 HP boss in 5 turns. Take the second copy, forge both. |
+| Létalité+ | 1 | Power, Éthéré: the first Attack each turn deals +75 % | S with Pendaison/Moisson | Play it the turn it is drawn or it is gone. Masque serti puts it in hand for free every fight when it is the only Power. |
+| Délai+ | 2 | 13 block, +2 energy next turn | A | Block now, 5 energy next turn for Moisson or Pendaison + Moisson. Best on a buff turn or a small hit; Retenue on it is fine. |
+| Forme de la Faucheuse(+) | 3 | Power: attack damage also applies as much Fatalité | S late | Doubles every attack on a boss, counts blocked damage too. Too slow before act 3 without Masque serti. |
+| Cri de la banshee+ | 7 | 33 dmg to all, costs 2 less per Éthérée card played this fight | B | Playable after three Éthérée plays (Terreur, Létalité, Défi count; Âmes do not); free at once under the Chevalier spectral's hex. |
+| Terreur | 1 | Éthéré, Vulnérable 2 | A | The turn before the Pendaison/Moisson burst. |
+| Césure(+) | 2 | 14 (18) dmg, adds an Âme to draw, hand and discard | A | Damage plus three draws: the way back to Pendaison. |
+| Réanimation(+) | 3 | Invoke 20 (25), exhaust | A | A whole multi-hit or big-hit turn absorbed by Titos; play it the turn before. Then Déchaînement hits for 30+. |
+| Défi | 1 | Éthéré, 6 block, Affaibli 1 | B | Block that also cuts a big hit by a quarter. |
+| Stimulation+ | 1 | Retenue, Invoke 5, Titos heals 7, 3 block | B | Held for the turn Titos must absorb. |
+| Hanter | — | Power: 7 dmg each time an Âme is played | B | Seen from Potion de pouvoir; good with Césure/Exaction. |
 | Drain de puissance(+) | 1 | 12 dmg, upgrades 3 random discard cards | B+ | Snowballs with Dent de rasoir. |
 | Décomposition+ | 1 | Éthéré, draw 4 | B | Risky against Érosion-giving bosses. |
 | Déflagration tombale | 1 | 6 dmg, retrieve a discard card, exhaust | B | Dead with an empty discard. |
@@ -74,12 +84,12 @@ Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP i
 | Détonation osseuse(+) | 1 | Titos 9 (12) AoE, 9 (12) block, Titos dies | A | Damage and block in one card; Titos is back next turn at 1 HP. Not the turn before a big hit if Garde du corps is not in hand. |
 | Exaction | 1 | 10 dmg, adds an Âme (draw 2, exhaust) to the draw pile | A | Damage now, draw later. |
 | Claquement de doigts(+) | 1 | Titos 7 (10) dmg, gives Retenue to a hand card for the fight | A | Put the Retenue on a Défense: a block card held for the boss's big turn. On a Frappe it is wasted. |
-| Frappe du fléau | 1 | 9 dmg + as much Fatalité | B | 18 effective with other Fatalité; alone, the 9 Fatalité rarely matters. |
+| Frappe du fléau(+) | 1 | 9 (11) dmg + as much Fatalité | B, A with Létalité or Forme | 18 effective with other Fatalité; alone, the 9 Fatalité rarely matters. Under Létalité it is 19 + 19. |
 | Râblure | 2 | Invoke 4, 7 block | B+ | 11 absorbed for 2; take it when the deck has only the 4 Défense. |
 | Va chercher | 0 | Titos 3 dmg, draw 1 the first time each turn | A | Free hit and draw; burns Glissant/Artéfact stacks for nothing. |
 | Purge | 1 | Invoke 3, exhaust a draw-pile card | B | Feeds Titos and removes a Curse or a Plaie. |
 | La faux | 2 | 13 dmg, +5 permanently, exhaust | B | Seen from Potion d'attaque. |
-| Moisson | 3 | Retenue, 27 dmg | B | From Potion d'attaque it is 27 for free: take it over La faux on a boss. |
+| Moisson(+) | 3 | Retenue, 27 (33) dmg | A | Retenue makes it the payoff of a Délai+ turn; 57 under Létalité. Breaks a Tunnelier's 32 block alone. From Potion d'attaque it is 27 for free. |
 | Voile(+) | 1 | power: 3 (4) block per Fatalité application | C | Needs several Fatalité cards. |
 | À l'attaque ! | 1 | Titos 5 dmg, Invoke 3 each time Titos hits that enemy this turn | C | Needs Raser/Déchaînement in the same hand. |
 | Adjuration | 1 | next turn Invoke 2 and +2 energy | B | Not tried. |
@@ -95,6 +105,8 @@ Dent de rasoir (every played card upgraded for the fight: S), Boucle de cape (bl
 Fortifiant (triple block), Don de Mazaleth, Potion d'entrave (−7 Force on all, one turn: use on the biggest attack turn), Sérum de stabilité (retain hand 2 turns), Potion de compétence (free Skill), Potion de vantardise (+10 Force one turn: only with 3+ attacks in hand).
 
 Solo Blitz 2027-01-01: Potion d'attaque (choose 1 of 3 attacks, free this turn: keep for the boss after its shield, pick the biggest), Huile de poissâme (+1 Force, +1 Dextérité for the fight: boss turn 1), Sérum de stabilité (hand retained 2 turns: use on a free turn holding Défense). Relics: Ancre (10 block turn 1), Casse-tête vexant (random card in hand at fight start, free that turn, stays in the deck for the fight), Os à viande (+12 HP after a fight ended at ≤ 50 %), Fard pétillant (+1 Force/Dex from turn 3).
+
+Solo Blitz win 2027-01-01, relics: Montre à gousset (3 cards or fewer played → draw 3 more next turn: S, play few big cards), Masque serti (a random Power free in hand at fight start: S with one key Power), Pantographe (+25 HP at every boss start: forge at the rest site instead of resting), Vestige battant (20 HP lost at most per turn), Breloque reptile (+3 Force the turn a potion is used: drink on the Pendaison turn), Taquet d'amarrage (14 block turn 2), Gorgerette (Blindage 4), Orichalque (6 block when ending a turn with none), Puzzle centenaire (draw 3 on the first HP loss), Pion (draw 1 per Power), Château de sable (6 random upgrades). Potions: Potion macabre (33 Fatalité: the boss finisher), Potion d'énergie, Potion d'armure (12 block), Potion de célérité (draw 3), Potion de pouvoir (1 of 3 Powers, free: turn 1 of a boss), Jus de fruits (max HP).
 
 ## Relics seen
 
