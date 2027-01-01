@@ -72,6 +72,8 @@ Le bouton est installé avec le mod. Si le plugin était déjà installé avant 
 | ![Robot et lecture, bleu](docs/bouton-pret.png) | Claude écoute | lui confie la partie |
 | ![Robot et pause, vert](docs/bouton-joue.png) | Claude joue | rend la main tout de suite |
 | ![Robot et roue, orange](docs/bouton-attente.png) | Mode activé, mais aucune session ne répond encore | annule |
+| Roue sur fond bleu sombre | Claude démarre, ou résume ce qu'il vient de jouer | active le mode : Claude jouera dès qu'il sera prêt |
+| Roue sur fond vert | Claude a la main et lit la partie avant son premier coup | rend la main |
 
 ### Comment Claude joue
 

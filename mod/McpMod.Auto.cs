@@ -21,14 +21,17 @@ public static partial class McpMod
         "Auto mode is off: the player has the controls. Play nothing, call auto_wait to stand by again.";
     private const int AutoPresentMs = 180000;  // Claude can think this long between two requests
     private const int AutoListeningMs = 3000;
+    private const int AutoLoadingMs = 90000;   // longest time a session may take to start, or to sum up
 
     private static readonly object _autoLock = new();
     private static bool _autoOn;
     private static int _autoTicket;
     private static bool _autoClaimed;
+    private static bool _autoActed;
     private static string? _autoNote;
     private static long _autoPlayedAt = -AutoPresentMs;
     private static long _autoListenedAt = -AutoListeningMs;
+    private static long _autoLoadingAt = -AutoLoadingMs;
 
     /// <summary>Ticket of the request handled by this thread, 0 when it is not an auto mode request.</summary>
     [ThreadStatic] private static int _requestTicket;
@@ -60,6 +63,7 @@ public static partial class McpMod
         return RunOnMainThread(() =>
         {
             if (!AutoAllows(ticket)) return Error(AutoOffMessage);
+            if (ticket != 0) _autoActed = true;
             int floor = HistoryFloor();
             var result = action();
             if (!IsErrorResult(result)) NoteClientPlayed(floor);
@@ -71,9 +75,12 @@ public static partial class McpMod
     {
         lock (_autoLock)
         {
+            // Claude had the controls: it sums up, then listens again.
+            if (_autoOn && _autoClaimed) MarkAutoLoading();
             _autoOn = !_autoOn;
             _autoNote = null;
             _autoClaimed = false;
+            _autoActed = false;
             if (_autoOn) _autoTicket++;
         }
         GD.Print($"[STS2 MCP] Auto mode {(_autoOn ? "on" : "off")}");
@@ -130,19 +137,27 @@ public static partial class McpMod
                 WaitForAutoOn(Math.Clamp(GetInt(data!, "timeout_ms", 10000), 0, 60000));
                 SendJson(response, AutoStatus());
                 break;
+            case "loading":
+                MarkAutoLoading();
+                SendJson(response, AutoStatus());
+                break;
             case "release":
                 ReleaseAuto(GetInt(data!, "ticket", 0), GetString(data!, "note"));
                 SendJson(response, AutoStatus());
                 break;
             default:
-                SendError(response, 400, "Unknown action. Use 'wait' or 'release'.");
+                SendError(response, 400, "Unknown action. Use 'loading', 'wait' or 'release'.");
                 break;
         }
     }
 
+    private static void MarkAutoLoading() =>
+        Interlocked.Exchange(ref _autoLoadingAt, System.Environment.TickCount64);
+
     private static void WaitForAutoOn(int timeoutMs)
     {
         long end = System.Environment.TickCount64 + timeoutMs;
+        Interlocked.Exchange(ref _autoLoadingAt, -AutoLoadingMs);
         while (true)
         {
             long now = System.Environment.TickCount64;
@@ -170,20 +185,27 @@ public static partial class McpMod
             _autoOn = false;
             _autoClaimed = false;
             _autoNote = note;
+            MarkAutoLoading();
         }
     }
 
-    /// <summary>"playing", "ready" (listening for the button) or "absent".</summary>
+    /// <summary>
+    /// "playing", "reading" (has the controls, no action yet), "ready" (listening for the button),
+    /// "loading" (session starting, or summing up) or "absent".
+    /// </summary>
     private static string ClaudePresence()
     {
         long now = System.Environment.TickCount64;
-        if (_autoOn && _autoClaimed && now - Interlocked.Read(ref _autoPlayedAt) < AutoPresentMs) return "playing";
+        if (_autoOn && _autoClaimed && now - Interlocked.Read(ref _autoPlayedAt) < AutoPresentMs)
+            return _autoActed ? "playing" : "reading";
+        if (now - Interlocked.Read(ref _autoLoadingAt) < AutoLoadingMs) return "loading";
         return now - Interlocked.Read(ref _autoListenedAt) < AutoListeningMs ? "ready" : "absent";
     }
 
     // ------------------------------------------------------------------ button (main thread)
 
     private static readonly Color AutoAbsentColor = new(0.10f, 0.10f, 0.12f, 0.45f);
+    private static readonly Color AutoLoadingColor = new(0.15f, 0.20f, 0.32f, 0.85f);
     private static readonly Color AutoReadyColor = new(0.13f, 0.36f, 0.72f, 0.95f);
     private static readonly Color AutoWaitingColor = new(0.72f, 0.45f, 0.10f, 0.95f);
     private static readonly Color AutoPlayingColor = new(0.13f, 0.50f, 0.27f, 0.95f);
@@ -313,10 +335,16 @@ public static partial class McpMod
         {
             (true, "playing") => (AutoLook.Playing,
                 "Claude joue. Cliquer pour l'arrêter tout de suite et reprendre la main.", AutoPlayingColor),
+            (true, "reading") => (AutoLook.Waiting,
+                "Claude a la main et lit la partie avant de jouer. Cliquer pour la reprendre.", AutoPlayingColor),
+            (true, "loading") => (AutoLook.Waiting,
+                "Claude démarre et jouera dès qu'il sera prêt. Cliquer pour annuler.", AutoWaitingColor),
             (true, _) => (AutoLook.Waiting,
                 "En attente de Claude. Si rien ne vient, lancer /sts2:auto dans Claude Code, ou cliquer pour annuler.", AutoWaitingColor),
             (false, "ready") => (AutoLook.Ready,
                 "Claude est prêt. Cliquer pour lui confier la partie.", AutoReadyColor),
+            (false, "loading") => (AutoLook.Waiting,
+                "Claude se prépare.", AutoLoadingColor),
             _ => (AutoLook.Absent,
                 "Claude est absent. Lancer /sts2:auto dans Claude Code pour qu'il réponde à ce bouton.", AutoAbsentColor)
         };

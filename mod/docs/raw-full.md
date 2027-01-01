@@ -1065,7 +1065,7 @@ An in-game button, shown during a run, lends the run to a waiting client. Only t
   "status": "ok",
   "on": true,
   "ticket": 3,             // new at each switch-on; omitted when off
-  "claude": "playing",     // "playing", "ready" (waiting for the button) or "absent"
+  "claude": "playing",     // "playing", "reading" (has the controls, no action yet), "ready" (waiting for the button), "loading" or "absent"
   "note": "...",           // reason of the last release, if any
   "multiplayer": false
 }
@@ -1073,6 +1073,7 @@ An in-game button, shown during a run, lends the run to a waiting client. Only t
 
 `POST /api/v1/auto`, same answer:
 - `{ "action": "wait", "timeout_ms": 10000 }`: blocks until the button is on or the time is up (max 60000).
+- `{ "action": "loading" }`: shows a turning wheel until the next `wait`, 90 s at most.
 - `{ "action": "release", "ticket": 3, "note": "run over" }`: switches auto mode off. Ignored if the ticket is not the current one.
 
 Send `"auto": <ticket>` with every game action. Once the player clicks again, the mod refuses the action, stops a running `play_turn` before its next card, ends a `wait` early, and adds `auto_off` to the answer. Requests without `auto` are never refused.

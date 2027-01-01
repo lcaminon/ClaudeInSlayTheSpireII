@@ -260,9 +260,29 @@ async def set_pace(pace_ms: int) -> str:
 
 
 @mcp.tool()
+async def auto_prepare() -> str:
+    """[Auto mode] First call of an auto mode session: the in-game button shows a turning wheel.
+
+    Then load everything you need to play, and only after that call auto_wait, which shows
+    the player that you are ready.
+    """
+    global _auto_ticket
+    if _auto_ticket == 0:
+        _auto_ticket = _AUTO_STANDBY
+    try:
+        await _auto_post({"action": "loading"})
+        return "The button shows that you are getting ready. Load what you need, then call auto_wait."
+    except httpx.TransportError:
+        return "The game is not running yet. Load what you need, then call auto_wait: it waits for the game."
+    except Exception as e:
+        return _handle_error(e)
+
+
+@mcp.tool()
 async def auto_wait(ctx: Context) -> str:
     """[Auto mode] Stand by until the player clicks the in-game auto button, then return the state.
 
+    The button then says that you are ready: call it once everything needed to play is loaded.
     Can take hours and may go on in the background: that is normal, do not poll and do not
     call it twice. Survives the game being closed and started again. Until it returns, and
     again after the player clicks a second time, the mod refuses every action of this
