@@ -81,18 +81,30 @@ public static partial class McpMod
             sb.AppendLine($"**{topPlayer["character"]}** - HP: {topPlayer["hp"]}/{topPlayer["max_hp"]} | Gold: {topPlayer["gold"]}{stars}");
             sb.AppendLine();
 
-            FormatListSection(sb, "Relics", topPlayer, "relics", r =>
+            if (_compactFormat)
             {
-                string counter = r.TryGetValue("counter", out var c) && c != null ? $" [{c}]" : "";
-                return $"- **{r["name"]}**{counter}: {r["description"]}";
-            });
-            FormatPotionsSection(sb, topPlayer);
+                AppendCompactRelics(sb, topPlayer);
+                AppendCompactPotions(sb, topPlayer);
+                sb.AppendLine();
+            }
+            else
+            {
+                FormatListSection(sb, "Relics", topPlayer, "relics", r =>
+                {
+                    string counter = r.TryGetValue("counter", out var c) && c != null ? $" [{c}]" : "";
+                    return $"- **{r["name"]}**{counter}: {r["description"]}";
+                });
+                FormatPotionsSection(sb, topPlayer);
+            }
         }
 
         if (state.TryGetValue("battle", out var battleObj) && battleObj is Dictionary<string, object?> battle)
         {
             var battlePlayer = state.TryGetValue("player", out var bp) && bp is Dictionary<string, object?> bpd ? bpd : null;
-            FormatBattleMarkdown(sb, battle, battlePlayer);
+            if (_compactFormat)
+                FormatBattleCompact(sb, battle, battlePlayer);
+            else
+                FormatBattleMarkdown(sb, battle, battlePlayer);
         }
 
         if (state.TryGetValue("event", out var eventObj) && eventObj is Dictionary<string, object?> eventData)
@@ -171,6 +183,12 @@ public static partial class McpMod
             sb.AppendLine($"## Overlay: {overlayData.GetValueOrDefault("screen_type")}");
             sb.AppendLine(overlayData.GetValueOrDefault("message")?.ToString());
             sb.AppendLine();
+        }
+
+        if (_compactFormat)
+        {
+            AppendCompactNewDescriptions(sb);
+            return sb.ToString();
         }
 
         // Keyword glossary - collect all unique keyword definitions

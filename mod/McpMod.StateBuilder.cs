@@ -1265,6 +1265,7 @@ public static partial class McpMod
 
         var state = BuildCardInfo(card);
         state["index"] = index;
+        state["uid"] = StableCardUid(card);
         state["description"] = SafeGetCardDescription(card); // hand cards use default pile
         state["target_type"] = card.TargetType.ToString();
         state["can_play"] = unplayableReason == UnplayableReason.None;
@@ -1327,11 +1328,8 @@ public static partial class McpMod
         var monster = creature.Monster;
         string baseId = monster?.Id.Entry ?? "unknown";
 
-        // Generate entity_id like "jaw_worm_0"
-        if (!entityCounts.TryGetValue(baseId, out int count))
-            count = 0;
-        entityCounts[baseId] = count + 1;
-        string entityId = $"{baseId}_{count}";
+        // entity_id like "JAW_WORM_0", kept for the whole combat (no renumbering after a death)
+        string entityId = StableEnemyId(creature);
 
         var state = new Dictionary<string, object?>
         {

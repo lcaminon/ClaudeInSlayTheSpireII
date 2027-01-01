@@ -106,19 +106,37 @@ public static partial class McpMod
         if (combatState == null)
             return Error("No combat state");
 
-        // Get card by index in hand
-        if (!data.TryGetValue("card_index", out var indexElem))
-            return Error("Missing 'card_index'");
-
-        int cardIndex = indexElem.GetInt32();
         var hand = player.PlayerCombatState?.Hand;
         if (hand == null)
             return Error("No hand available");
 
-        if (cardIndex < 0 || cardIndex >= hand.Cards.Count)
-            return Error($"card_index {cardIndex} out of range (hand has {hand.Cards.Count} cards)");
+        // Card by stable uid ("card": "c12") or by index in hand ("card_index": 3)
+        MegaCrit.Sts2.Core.Models.CardModel? card = null;
+        if (data.TryGetValue("card", out var uidElem) && uidElem.ValueKind == JsonValueKind.String)
+        {
+            string uid = uidElem.GetString() ?? "";
+            foreach (var handCard in hand.Cards)
+            {
+                if (string.Equals(StableCardUid(handCard), uid, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    card = handCard;
+                    break;
+                }
+            }
+            if (card == null)
+                return Error($"Card '{uid}' is not in hand");
+        }
+        else
+        {
+            if (!data.TryGetValue("card_index", out var indexElem) || indexElem.ValueKind != JsonValueKind.Number)
+                return Error("Missing 'card' (uid) or 'card_index'");
 
-        var card = hand.Cards[cardIndex];
+            int cardIndex = indexElem.GetInt32();
+            if (cardIndex < 0 || cardIndex >= hand.Cards.Count)
+                return Error($"card_index {cardIndex} out of range (hand has {hand.Cards.Count} cards)");
+
+            card = hand.Cards[cardIndex];
+        }
 
         if (!card.CanPlay(out var reason, out _))
             return Error($"Card '{card.Title}' cannot be played: {reason}");
@@ -1070,19 +1088,10 @@ public static partial class McpMod
         if (uint.TryParse(entityId, out uint combatId))
             return combatState.GetCreature(combatId);
 
-        // Match by entity_id pattern (e.g., "jaw_worm_0")
-        // We rebuild the entity IDs the same way as BuildEnemyState
-        var entityCounts = new Dictionary<string, int>();
         foreach (var creature in combatState.Enemies)
         {
             if (!creature.IsAlive) continue;
-            string baseId = creature.Monster?.Id.Entry ?? "unknown";
-            if (!entityCounts.TryGetValue(baseId, out int count))
-                count = 0;
-            entityCounts[baseId] = count + 1;
-            string generatedId = $"{baseId}_{count}";
-
-            if (generatedId == entityId)
+            if (string.Equals(StableEnemyId(creature), entityId, System.StringComparison.OrdinalIgnoreCase))
                 return creature;
         }
 
