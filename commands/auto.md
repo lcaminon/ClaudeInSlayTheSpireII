@@ -4,7 +4,7 @@ allowed-tools: mcp__plugin_sts2_sts2__*, Read, Write, Edit
 ---
 
 Call `auto_prepare` first and alone: the in-game button shows a wheel while you get ready. Then get everything that would delay your first move after the click:
-- the `sts2-player` skill, and all its `references/` files;
+- the `sts2-player` skill, with `references/cards.md`, `bestiary.md` and `characters.md` (the `compendium-*` files are long: look up a name in them when needed);
 - the game tools, if they are deferred: load every `mcp__plugin_sts2_sts2__` tool in one ToolSearch call;
 - if a run is open (`get_game_state(format="markdown")`, or `mp_get_game_state` in co-op): its state and `get_run_history()`.
 
