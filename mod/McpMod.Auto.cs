@@ -183,7 +183,8 @@ public static partial class McpMod
 
     // ------------------------------------------------------------------ button (main thread)
 
-    private static readonly Color AutoOffColor = new(0.16f, 0.17f, 0.22f, 0.85f);
+    private static readonly Color AutoAbsentColor = new(0.10f, 0.10f, 0.12f, 0.45f);
+    private static readonly Color AutoReadyColor = new(0.13f, 0.36f, 0.72f, 0.95f);
     private static readonly Color AutoWaitingColor = new(0.72f, 0.45f, 0.10f, 0.95f);
     private static readonly Color AutoPlayingColor = new(0.13f, 0.50f, 0.27f, 0.95f);
 
@@ -212,7 +213,7 @@ public static partial class McpMod
 
     private static void CreateAutoButton()
     {
-        _autoStyle = new StyleBoxFlat { BgColor = AutoOffColor };
+        _autoStyle = new StyleBoxFlat { BgColor = AutoAbsentColor, BorderColor = Colors.White };
         _autoStyle.SetCornerRadiusAll(10);
         _autoStyle.ContentMarginLeft = _autoStyle.ContentMarginRight = 16;
         _autoStyle.ContentMarginTop = _autoStyle.ContentMarginBottom = 8;
@@ -257,15 +258,22 @@ public static partial class McpMod
             (true, _) => ("Auto\u00a0: en attente de Claude",
                 "Aucune session Claude ne répond. Lancer /sts2:auto dans Claude Code, ou cliquer pour annuler.", AutoWaitingColor),
             (false, "ready") => ("Auto\u00a0: laisser jouer Claude",
-                "Claude est prêt. Cliquer pour lui confier la partie.", AutoOffColor),
+                "Claude est prêt. Cliquer pour lui confier la partie.", AutoReadyColor),
             _ => ("Auto\u00a0: Claude absent",
-                "Lancer /sts2:auto dans Claude Code pour que Claude réponde à ce bouton.", AutoOffColor)
+                "Lancer /sts2:auto dans Claude Code pour que Claude réponde à ce bouton.", AutoAbsentColor)
         };
         if (!on && !string.IsNullOrWhiteSpace(note)) tip = $"Claude a rendu la main\u00a0: {note}\n{tip}";
 
         _autoButton.Text = text;
         _autoButton.TooltipText = tip;
         _autoStyle.BgColor = color;
+
+        // Nobody listens: faded and without border, so it cannot be taken for a button that answers.
+        bool absent = !on && presence != "ready";
+        _autoStyle.SetBorderWidthAll(absent ? 0 : 2);
+        var textColor = absent ? new Color(1f, 1f, 1f, 0.55f) : Colors.White;
+        foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
+            _autoButton.AddThemeColorOverride(state, textColor);
 
         // Right edge, under the top bar and above the end turn button.
         Vector2 screen = _autoButton.GetViewport().GetVisibleRect().Size;

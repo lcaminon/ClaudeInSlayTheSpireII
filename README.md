@@ -56,7 +56,7 @@ Un bouton à droite de l'écran, visible pendant une partie, confie la partie à
 
 Pour les choix hors combat (récompenses, coffres, reliques, événements, repos, marchand), Claude relit ce que tu as pris et refusé depuis le début de la partie et joue au plus proche de tes habitudes. Cet historique vient du jeu lui-même : le mod n'enregistre rien, et il disparaît avec la partie.
 
-Le bouton orange signifie que le mode est activé mais qu'aucune session Claude ne répond. Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué, et n'en lance jamais une nouvelle.
+Le bouton est bleu avec un bord blanc quand Claude écoute, et gris, effacé et sans bord quand aucune session n'écoute. Orange signifie que le mode est activé mais qu'aucune session Claude ne répond. Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué, et n'en lance jamais une nouvelle.
 
 Pour que Claude ne reste pas bloqué sur une demande d'autorisation pendant une absence, les outils du jeu doivent être autorisés. C'est fait si Claude Code est ouvert dans le dossier cloné (`.claude/settings.json`). Ailleurs, ajouter `"mcp__plugin_sts2_sts2__*"` à `permissions.allow` dans ses réglages.
 
