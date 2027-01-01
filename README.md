@@ -2,7 +2,87 @@
 
 Plugin Claude Code : Claude joue à Slay the Spire 2 (parties complètes, Blitz, coop) via le mod STS2_MCP, sans lecture d'écran.
 
-## Installation
+## Installer avec un agent
+
+Donner le lien de ce dépôt à un agent qui peut lancer des commandes sur le PC (Claude Code, par exemple), avec cette phrase :
+
+> Installe https://github.com/lcaminon/ClaudeInSlayTheSpireII sur ce PC en suivant la partie « Consignes pour l'agent » du README.
+
+Il restera quelques gestes à faire soi-même : passer le jeu en bêta dans Steam, accepter les installations Windows, se connecter à Claude, cocher le mod dans le jeu et lancer Claude une première fois.
+
+### Consignes pour l'agent
+
+Ces étapes se font sur le PC Windows où Steam et le jeu sont installés, dans PowerShell et sans droits administrateur. Depuis un autre système, WSL ou le cloud, l'installation est impossible : le dire à la personne et lui donner la partie [Installation à la main](#installation-à-la-main).
+
+Ne jamais fermer le jeu à la place de la personne : une partie peut être en cours. Lui demander de le faire.
+
+1. **Demander à la personne** de vérifier deux choses : elle a un compte Claude payant (l'offre gratuite ne donne pas accès à Claude Code), et le jeu est en branche bêta (Steam → clic droit sur le jeu → Propriétés → Versions du jeu et bêtas → `public-beta`).
+
+2. **Vérifier les outils** avec `git --version`, `dotnet --list-sdks` (9 ou plus), `python --version` (3.11 ou plus) et `claude --version`. Installer seulement ceux qui manquent, après accord de la personne. Windows peut lui demander de confirmer :
+
+   ```powershell
+   winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+   winget install --id Microsoft.DotNet.SDK.9 -e --accept-source-agreements --accept-package-agreements
+   winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements
+   winget install --id Anthropic.ClaudeCode -e --accept-source-agreements --accept-package-agreements
+   ```
+
+   Les outils installés restent introuvables dans la session en cours tant que le PATH n'est pas relu :
+
+   ```powershell
+   $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+   ```
+
+3. **Cloner** dans un dossier durable, car le plugin s'exécute depuis là. Si le dossier existe déjà, faire `git pull` dedans :
+
+   ```powershell
+   git clone https://github.com/lcaminon/ClaudeInSlayTheSpireII.git "$HOME\ClaudeInSlayTheSpireII"
+   cd "$HOME\ClaudeInSlayTheSpireII"
+   ```
+
+4. **Contrôler le jeu** : `GameVersion` doit être en v0.115 ou plus, et `GameRunning` à `False`.
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mod.ps1 status
+   ```
+
+   Si le jeu n'est pas trouvé, demander son dossier à la personne et le mettre dans `$env:STS2_GAME_DIR`.
+
+5. **Installer le mod**, bouton compris. C'est réussi si la commande se termine sans erreur par `Setup done` :
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mod.ps1 setup
+   ```
+
+6. **Installer le plugin**, toujours depuis le dossier cloné :
+
+   ```powershell
+   claude plugin marketplace add ./
+   claude plugin install sts2@claude-in-sts2
+   ```
+
+7. **Demander à la personne** de lancer le jeu, d'aller dans Paramètres → Mods, de cocher **STS2 MCP**, d'accepter l'avertissement, puis de redémarrer le jeu. La prévenir que le jeu utilise alors une sauvegarde séparée, où il copie sa progression la première fois.
+
+8. **Vérifier** en relançant la commande de l'étape 4, jeu ouvert : `ModInstalled` et `Venv` à `True`, `HttpBridge` à `ok`.
+
+9. **Demander à la personne** d'ouvrir elle-même PowerShell et de lancer la commande ci-dessous, avec le chemin du dossier cloné. Elle se connecte à Claude si besoin, lit la demande de confiance pour ce dossier et décide de l'accepter ou non. Ne pas le faire à sa place.
+
+   ```powershell
+   cd "$HOME\ClaudeInSlayTheSpireII"
+   claude "/sts2:auto"
+   ```
+
+   En jeu, pendant une partie, elle clique sur le petit robot à droite de l'écran pour confier la partie à Claude, et reclique pour la reprendre. Pour que Claude joue sans le bouton : `/sts2:play`.
+
+10. **Proposer, sans l'activer d'office**, l'ouverture de Claude avec le jeu. Chaque lancement du jeu utilise alors un peu du forfait Claude. Si la personne accepte :
+
+    ```powershell
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mod.ps1 autostart-on
+    ```
+
+Terminer en résumant à la personne ce qui a été installé, où se trouve le dossier, et ce qu'il lui reste à faire. Si une étape échoue, lui montrer le message d'erreur exact.
+
+## Installation à la main
 
 Compter environ une demi-heure en partant de zéro. Windows uniquement.
 
