@@ -101,6 +101,7 @@ public static partial class McpMod
     private const int PollMs = 80;
     private const int StableMs = 200;
     private const int StableWhileBusyMs = 2500;
+    private const int QuietMs = 700;
 
     private static Probe TakeProbe(Func<Dictionary<string, object?>> buildState)
     {
@@ -112,6 +113,9 @@ public static partial class McpMod
         }).GetAwaiter().GetResult();
 
         probe.StateType = probe.State.TryGetValue("state_type", out var st) ? st?.ToString() ?? "unknown" : "unknown";
+        // Combat room without a running combat: the fight is loading or its rewards are coming.
+        if (IsCombatScreen(probe.StateType) && !probe.State.ContainsKey("battle"))
+            probe.HardBusy = true;
         try { probe.Fingerprint = JsonSerializer.Serialize(probe.State, _fingerprintJson); }
         catch { probe.Fingerprint = Guid.NewGuid().ToString(); }
         return probe;
@@ -173,11 +177,13 @@ public static partial class McpMod
         string? last = null;
         long lastChangeAt = 0;
         bool changed = before == null;
+        bool everBusy = false;
 
         while (true)
         {
             var probe = TakeProbe(buildState);
             long now = clock.ElapsedMilliseconds;
+            everBusy |= probe.SoftBusy || probe.HardBusy;
             if (probe.Fingerprint != last)
             {
                 last = probe.Fingerprint;
@@ -185,7 +191,10 @@ public static partial class McpMod
             }
             if (!changed && probe.Fingerprint != before) changed = true;
 
-            bool reached = until == null ? (changed || now >= changeMs) : until(probe);
+            // Nothing visible changed and the game never got busy: the action had no lasting effect to wait for.
+            bool reached = until == null
+                ? (changed || now >= changeMs || (!everBusy && now >= QuietMs))
+                : until(probe);
             long stableFor = now - lastChangeAt;
             if (reached && !probe.HardBusy)
             {
@@ -274,9 +283,15 @@ public static partial class McpMod
             return result;
         }
 
+        // Starting or resuming a run loads a scene while the menu still answers: wait for the menu to go.
+        bool leavesMenu = action == "menu_select" && before.StateType == "menu"
+            && GetString(data, "option")?.Trim().ToLowerInvariant() is "embark" or "continue";
+
         Settled settled = action == "end_turn"
             ? WaitForNextTurn(buildState, before, multiplayer, GetInt(data, "timeout_ms", multiplayer ? 30000 : 90000))
-            : WaitSettled(buildState, before.Fingerprint, GetInt(data, "timeout_ms", 20000), 4000);
+            : leavesMenu && !multiplayer
+                ? WaitSettled(buildState, before.Fingerprint, GetInt(data, "timeout_ms", 30000), 4000, p => p.StateType != "menu")
+                : WaitSettled(buildState, before.Fingerprint, GetInt(data, "timeout_ms", 20000), 4000);
         AttachState(result, settled, format);
         return result;
     }
@@ -306,8 +321,7 @@ public static partial class McpMod
 
         Func<Probe, bool>? predicate = until switch
         {
-            "my_turn" => p => !p.InCombat || !IsCombatScreen(p.StateType) || (p.MyPlay && p.Round != before.Round)
-                              || (p.MyPlay && !before.MyPlay),
+            "my_turn" => p => p.MyPlay || !IsCombatScreen(p.StateType),
             "screen" => p => p.StateType != before.StateType,
             "idle" => _ => true,
             _ => null
@@ -354,6 +368,7 @@ public static partial class McpMod
         var settled = new Settled { Probe = probe, Outcome = "not_run" };
         var knownUids = HandUids(probe);
         int done = 0;
+        bool combatOver = false;
 
         foreach (var step in steps)
         {
@@ -387,8 +402,9 @@ public static partial class McpMod
 
             if (!probe.InCombat || !IsCombatScreen(probe.StateType))
             {
-                if (done < steps.Count || endTurn)
-                    stopped = $"screen is now '{probe.StateType}'";
+                combatOver = !probe.InCombat;
+                if (!combatOver || done < steps.Count)
+                    stopped = combatOver ? "combat over" : $"screen is now '{probe.StateType}'";
                 break;
             }
             if (settled.Outcome == "timeout")
@@ -432,6 +448,7 @@ public static partial class McpMod
             ["played"] = done,
             ["of"] = steps.Count,
             ["turn_ended"] = turnEnded,
+            ["combat_over"] = combatOver,
             ["log"] = log
         };
         if (stopped != null) result["stopped"] = stopped;
