@@ -232,6 +232,13 @@ public static partial class McpMod
                 else
                     SendError(response, 405, "Method not allowed");
             }
+            else if (path == "/api/v1/run_history")
+            {
+                if (request.HttpMethod == "GET")
+                    HandleGetRunHistory(request, response);
+                else
+                    SendError(response, 405, "Method not allowed");
+            }
             else if (path == "/api/v1/auto")
             {
                 HandleAuto(request, response);

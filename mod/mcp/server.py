@@ -302,6 +302,25 @@ async def auto_wait(ctx: Context) -> str:
 
 
 @mcp.tool()
+async def get_run_history(from_floor: int = 1) -> str:
+    """Choices made since the start of the current run (single player or co-op), one line per floor.
+
+    What was taken and refused: card, relic and potion rewards, chests, events, rest sites,
+    shop, with HP and gold. Floors marked [Claude] were played through these tools; the
+    others show how the player plays. Long late in a run: read it once, then use from_floor.
+
+    Args:
+        from_floor: First floor to list.
+    """
+    try:
+        r = await _get_client().get(f"{_base_url}/api/v1/run_history", params={"from_floor": from_floor})
+        r.raise_for_status()
+        return r.text
+    except Exception as e:
+        return _handle_error(e)
+
+
+@mcp.tool()
 async def auto_release(note: str) -> str:
     """[Auto mode] Give the controls back to the player and switch the in-game button off.
 

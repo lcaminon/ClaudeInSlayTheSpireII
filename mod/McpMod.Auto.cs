@@ -57,7 +57,14 @@ public static partial class McpMod
     {
         int ticket = _requestTicket;
         NoteAutoActivity();
-        return RunOnMainThread(() => AutoAllows(ticket) ? action() : Error(AutoOffMessage)).GetAwaiter().GetResult();
+        return RunOnMainThread(() =>
+        {
+            if (!AutoAllows(ticket)) return Error(AutoOffMessage);
+            int floor = HistoryFloor();
+            var result = action();
+            if (!IsErrorResult(result)) NoteClientPlayed(floor);
+            return result;
+        }).GetAwaiter().GetResult();
     }
 
     private static void ToggleAuto()

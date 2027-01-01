@@ -12,6 +12,7 @@ HTTP API served by the STS2_MCP mod on `localhost:15526`. No authentication. Loc
 - `GET  /api/v1/wiki` — fuzzy-search discovered card/relic wiki entries
 - `GET  /api/v1/profiles` — list profile slots
 - `POST /api/v1/profiles` — switch or delete profile slots
+- `GET  /api/v1/run_history` — choices made so far in the current run
 - `GET  /api/v1/auto` — read the auto mode button
 - `POST /api/v1/auto` — wait for the button, or give the controls back
 
@@ -1044,6 +1045,12 @@ Delete an inactive profile slot:
 | `profile_id` | int | Yes | Profile slot, from 1 to 3 |
 
 Switching is rejected during a run. Deleting the active profile is rejected; switch away first if you need to remove a slot.
+
+---
+
+## Run history
+
+`GET /api/v1/run_history?from_floor=1`: plain text, one line per floor of the current run, from the history the game keeps in the run itself. `+` taken, `-` refused. `[Claude]` marks the floors where an action came through this API since the game was started. 409 when no run is in progress.
 
 ---
 
