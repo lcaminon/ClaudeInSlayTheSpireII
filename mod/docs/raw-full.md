@@ -1076,7 +1076,7 @@ An in-game button, shown during a run, lends the run to a waiting client. Only t
 - `{ "action": "loading" }`: shows a turning wheel until the next `wait`, 90 s at most.
 - `{ "action": "release", "ticket": 3, "note": "run over" }`: switches auto mode off. Ignored if the ticket is not the current one.
 
-Send `"auto": <ticket>` with every game action. Once the player clicks again, the mod refuses the action, stops a running `play_turn` before its next card, ends a `wait` early, and adds `auto_off` to the answer. Requests without `auto` are never refused.
+Send `"auto": <ticket>` with every game action. Once the player clicks again, the mod refuses the action, stops a running `play_turn` before its next card, ends a `wait` early, and adds `auto_off` to the answer. Requests without `auto` are refused only while an auto mode session has the controls. In return, the button is hidden for two minutes after the last accepted action without `auto` (`other_session` is true).
 
 ---
 

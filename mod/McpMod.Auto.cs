@@ -12,13 +12,17 @@ namespace STS2_MCP;
 /// <summary>
 /// Auto mode: an in-game button lends the run to a waiting Claude and takes it back at once.
 /// Only the button switches it on. Each switch-on gives a new ticket; a request carrying a ticket
-/// runs only while the button is on and that ticket is the current one. Requests without a ticket
-/// (a normal play session) are not affected.
+/// runs only while the button is on and that ticket is the current one. Two Claudes never play at
+/// once: requests without a ticket (a normal play session) are refused while the auto session has the
+/// controls, and the button is hidden while a normal session is playing.
 /// </summary>
 public static partial class McpMod
 {
     private const string AutoOffMessage =
         "Auto mode is off: the player has the controls. Play nothing, call auto_wait to stand by again.";
+    private const string AutoElsewhereMessage =
+        "The player lent this run to another Claude session with the in-game button. Play nothing and tell the player; clicking the button gives the controls back.";
+    private const int OtherPlayingMs = 120000; // a normal session counts as playing this long after its last action
     private const int AutoPresentMs = 180000;  // Claude can think this long between two requests
     private const int AutoListeningMs = 3000;
     private const int AutoLoadingMs = 90000;   // longest time a session may take to start, or to sum up
@@ -29,6 +33,7 @@ public static partial class McpMod
     private static bool _autoClaimed;
     private static bool _autoActed;
     private static string? _autoNote;
+    private static long _otherPlayedAt = -OtherPlayingMs;
     private static long _autoPlayedAt = -AutoPresentMs;
     private static long _autoListenedAt = -AutoListeningMs;
     private static long _autoLoadingAt = -AutoLoadingMs;
@@ -40,9 +45,14 @@ public static partial class McpMod
 
     private static bool AutoAllows(int ticket)
     {
-        if (ticket == 0) return true;
-        lock (_autoLock) return _autoOn && ticket == _autoTicket;
+        lock (_autoLock)
+            return ticket == 0 ? !(_autoOn && _autoClaimed) : _autoOn && ticket == _autoTicket;
     }
+
+    private static string AutoRefusal(int ticket) => ticket == 0 ? AutoElsewhereMessage : AutoOffMessage;
+
+    private static bool OtherSessionPlays() =>
+        System.Environment.TickCount64 - Interlocked.Read(ref _otherPlayedAt) < OtherPlayingMs;
 
     private static bool AutoRevoked() => !AutoAllows(_requestTicket);
 
@@ -62,8 +72,9 @@ public static partial class McpMod
         NoteAutoActivity();
         return RunOnMainThread(() =>
         {
-            if (!AutoAllows(ticket)) return Error(AutoOffMessage);
+            if (!AutoAllows(ticket)) return Error(AutoRefusal(ticket));
             if (ticket != 0) _autoActed = true;
+            else Interlocked.Exchange(ref _otherPlayedAt, System.Environment.TickCount64);
             int floor = HistoryFloor();
             var result = action();
             if (!IsErrorResult(result)) NoteClientPlayed(floor);
@@ -73,6 +84,7 @@ public static partial class McpMod
 
     private static void ToggleAuto()
     {
+        if (!_autoOn && OtherSessionPlays()) return;
         lock (_autoLock)
         {
             // Claude had the controls: it sums up, then listens again.
@@ -143,6 +155,7 @@ public static partial class McpMod
                 ["ticket"] = _autoOn ? _autoTicket : null,
                 ["claude"] = ClaudePresence(),
                 ["note"] = _autoNote,
+                ["other_session"] = OtherSessionPlays(),
                 ["multiplayer"] = multiplayer
             };
         }
@@ -370,7 +383,7 @@ public static partial class McpMod
         bool inRun;
         try { inRun = RunManager.Instance?.IsInProgress ?? false; }
         catch { inRun = false; }
-        _autoLayer.Visible = on || inRun;
+        _autoLayer.Visible = on || (inRun && !OtherSessionPlays());
         if (!_autoLayer.Visible) return;
 
         (_autoLook, string tip, Color color) = (on, presence) switch

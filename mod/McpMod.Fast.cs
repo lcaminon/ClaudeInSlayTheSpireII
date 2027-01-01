@@ -232,7 +232,7 @@ public static partial class McpMod
     private static void AttachState(Dictionary<string, object?> result, Settled settled, string format)
     {
         result["settled"] = settled.Outcome;
-        if (AutoRevoked()) result["auto_off"] = AutoOffMessage;
+        if (AutoRevoked()) result["auto_off"] = AutoRefusal(_requestTicket);
         result["state"] = format switch
         {
             "json" => settled.Probe.State,

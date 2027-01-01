@@ -92,7 +92,7 @@ Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué. Il 
 
 ### Si ça ne marche pas
 
-- **Pas de bouton** : il n'apparaît que pendant une partie. S'il manque toujours, le mod est trop ancien : voir la mise à jour ci-dessus.
+- **Pas de bouton** : il n'apparaît que pendant une partie. Il disparaît aussi quand une autre session Claude joue (`/sts2:play`), et revient deux minutes après son dernier coup. S'il manque toujours, le mod est trop ancien : voir la mise à jour ci-dessus.
 - **Le robot garde sa croix** : vérifier que la session Claude Code est ouverte et que `/sts2:auto` y tourne.
 - **Claude s'arrête sur une demande d'autorisation** : Claude Code a été ouvert dans un autre dossier. Le rouvrir dans le dossier cloné, ou ajouter `"mcp__plugin_sts2_sts2__*"` à `permissions.allow` dans ses propres réglages.
 
