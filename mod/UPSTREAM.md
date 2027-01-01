@@ -8,4 +8,5 @@ The same changes, as one commit on top of that PR: https://github.com/lcaminon/S
 
 - Blitz: mode in the singleplayer and multiplayer-host menus, Blitz character select (character, ascension, embark), Blitz merchant services in the shop state.
 - Co-op chest: relics read from the holders in use, each player's bid and the round shown.
+- Co-op: each teammate's energy, hand and draw pile count in the party block.
 - Fast bridge (`McpMod.Fast.cs`): stable card and enemy ids, actions that wait for the game to settle and return the new state, `play_turn`, `wait`, compact text state.
