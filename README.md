@@ -4,37 +4,61 @@ Plugin Claude Code : Claude joue à Slay the Spire 2 (parties complètes, Blitz,
 
 ## Installation
 
-Prérequis : Windows, le jeu sur Steam en branche bêta (v0.115+), [Git](https://git-scm.com/), [.NET SDK 9+](https://dotnet.microsoft.com/download), [Python 3.11+](https://www.python.org/downloads/) et [Claude Code](https://claude.com/claude-code).
+Compter environ une demi-heure en partant de zéro. Windows uniquement.
 
-1. Cloner le dépôt, jeu fermé :
+### Prérequis
+
+- Slay the Spire 2 sur Steam, en branche bêta : clic droit sur le jeu → Propriétés → **Versions du jeu et bêtas** → `public-beta`, puis laisser Steam télécharger. Le mod est fait pour la v0.115. En coop, tous les joueurs doivent être sur la même branche et la même version.
+- Un compte Claude payant (Pro, Max...) : l'offre gratuite ne donne pas accès à Claude Code.
+- [Claude Code](https://code.claude.com/docs/en/setup), lancé et connecté une première fois.
+- [Git](https://git-scm.com/downloads/win).
+- [.NET SDK 9 ou plus](https://dotnet.microsoft.com/download) : bien prendre le **SDK**, pas le Runtime.
+- [Python 3.11 ou plus](https://www.python.org/downloads/) : cocher **Add python.exe to PATH** si l'installeur le propose.
+
+Ouvrir ensuite une **nouvelle** fenêtre PowerShell (menu Démarrer → « PowerShell », pas besoin d'être administrateur) et vérifier que ces quatre commandes affichent un numéro de version :
+
+```powershell
+git --version
+dotnet --list-sdks
+python --version
+claude --version
+```
+
+### Étapes
+
+1. Jeu fermé, télécharger le plugin. Le dossier doit rester à cet endroit ensuite, le plugin s'exécute depuis là :
 
    ```powershell
+   cd $HOME
    git clone https://github.com/lcaminon/ClaudeInSlayTheSpireII.git
+   cd ClaudeInSlayTheSpireII
    ```
 
-2. Dans le dossier cloné, lancer l'installation. Elle crée l'environnement Python, compile le mod contre le jeu installé et le copie dans le dossier `mods/` du jeu :
+2. Lancer l'installation. Elle crée l'environnement Python, compile le mod contre le jeu installé et le copie dans le dossier `mods/` du jeu :
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\mod.ps1 setup
    ```
 
-   Si le jeu n'est pas trouvé, indiquer son dossier avant : `$env:STS2_GAME_DIR = "<dossier du jeu>"`.
+   C'est réussi si la dernière ligne commence par `Setup done`. Si le jeu n'est pas trouvé : Steam → clic droit sur le jeu → Gérer → Parcourir les fichiers locaux, copier le chemin, puis relancer après `$env:STS2_GAME_DIR = "<chemin copié>"`.
 
-3. Lancer le jeu, Paramètres → Mods, cocher **STS2 MCP**, accepter, redémarrer le jeu.
+3. Lancer le jeu, Paramètres → Mods, cocher **STS2 MCP**, accepter l'avertissement, redémarrer le jeu.
 
-4. Dans Claude Code, ajouter le dossier comme marketplace puis installer le plugin :
+4. Toujours dans ce dossier, ajouter le plugin à Claude Code :
 
+   ```powershell
+   claude plugin marketplace add ./
+   claude plugin install sts2@claude-in-sts2
    ```
-   /plugin marketplace add <dossier cloné>
-   /plugin install sts2@claude-in-sts2
-   ```
 
-5. Vérifier avec `/sts2:status`, puis `/sts2:play`.
+5. Jeu ouvert sur le menu principal, lancer `claude` dans PowerShell (une nouvelle session, pour charger le plugin), puis taper `/sts2:status`. La réponse attendue : mod installé, jeu lancé, pont HTTP qui répond. Lancer alors `/sts2:play`.
 
-À savoir :
+### À savoir
 
-- Avec un mod actif, le jeu utilise un profil de sauvegarde séparé (`modded/`). Pour y retrouver sa progression, activer une fois le mod Workshop **ImportVanillaSaves**.
+- Avec un mod actif, le jeu utilise une sauvegarde séparée (`modded/`). Depuis la v0.108, le premier lancement avec un mod y copie la progression normale et l'annonce dans une fenêtre ; ensuite, les deux sauvegardes évoluent chacune de leur côté. Désactiver les mods ramène la sauvegarde normale.
 - Après une mise à jour du jeu : fermer le jeu, puis `/sts2:rebuild`.
+- Mettre à jour le plugin : jeu fermé, `git pull` dans le dossier cloné, relancer la commande de l'étape 2, puis ouvrir une nouvelle session Claude Code.
+- Désinstaller : `/sts2:disable` (jeu fermé), puis `claude plugin uninstall sts2@claude-in-sts2`.
 - Le mod ne change pas les données de jeu (`affects_gameplay: false`) et n'écoute que sur `localhost:15526`.
 
 ## Commandes

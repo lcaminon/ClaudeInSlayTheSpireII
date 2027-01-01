@@ -42,6 +42,29 @@ function Assert-GameClosed
     if (Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue) { throw "Close Slay the Spire 2 first." }
 }
 
+# Full path of a Python 3.11+ interpreter. The Microsoft Store alias answers to "python" without being one.
+function Get-Python
+{
+    foreach ($candidate in @(@("python"), @("py", "-3")))
+    {
+        if (-not (Get-Command $candidate[0] -ErrorAction SilentlyContinue)) { continue }
+        $prefix = @($candidate | Select-Object -Skip 1)
+        try { $found = & $candidate[0] @prefix -c "import sys; print(sys.executable if sys.version_info >= (3, 11) else '')" 2>$null } catch { continue }
+        if ($LASTEXITCODE -eq 0 -and $found) { return $found }
+    }
+    throw "Python 3.11+ not found. Install it from https://www.python.org/downloads/, then open a new PowerShell window."
+}
+
+function Assert-DotnetSdk
+{
+    $sdks = @()
+    if (Get-Command dotnet -ErrorAction SilentlyContinue) { $sdks = @(dotnet --list-sdks) }
+    if (-not ($sdks | Where-Object { $_ -match '^(\d+)\.' -and [int]$Matches[1] -ge 9 }))
+    {
+        throw ".NET SDK 9+ not found (the runtime alone is not enough). Install the SDK from https://dotnet.microsoft.com/download, then open a new PowerShell window."
+    }
+}
+
 $gameDir = Get-GameDir
 $modsDir = Join-Path $gameDir "mods"
 $disabledDir = Join-Path $gameDir "mods-disabled"
@@ -59,6 +82,7 @@ function Move-ModFiles($from, $to)
 function Install-Mod
 {
     Assert-GameClosed
+    Assert-DotnetSdk
     $csproj = Join-Path $modSrc "STS2_MCP.csproj"
     dotnet build $csproj -c Release -p:STS2GameDir="$gameDir" --nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
@@ -107,10 +131,17 @@ switch ($Command)
     "rebuild" { Install-Mod }
     "setup"
     {
+        Assert-GameClosed
+        Assert-DotnetSdk
         $venv = Join-Path $pluginRoot ".venv"
-        if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) { python -m venv $venv }
+        if (-not (Test-Path (Join-Path $venv "Scripts\python.exe")))
+        {
+            & (Get-Python) -m venv $venv
+            if ($LASTEXITCODE -ne 0) { throw "Could not create the Python environment in $venv." }
+        }
         & (Join-Path $venv "Scripts\python.exe") -m pip install -q "mcp>=1.7.1,<2" "httpx>=0.25.0"
+        if ($LASTEXITCODE -ne 0) { throw "pip could not install the MCP server dependencies (network?). Run setup again." }
         Install-Mod
-        Write-Host "Setup done. Launch the game once and enable the mod in Settings > Mods."
+        Write-Host "Setup done. Launch the game, enable the mod in Settings > Mods, then restart the game."
     }
 }
