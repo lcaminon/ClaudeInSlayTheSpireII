@@ -124,6 +124,52 @@ Stars stay from turn to turn, energy does not: count them like energy and do not
 
 Colourless seen: Sacrement (all rares of the draw pile to hand: S turn 1), Convergence, Atterrissage forcé (21 to all), Croissant de lance, Jackpot, Onde de choc, Impatience (draw if no attack in hand: play attacks first).
 
+## La Silencieuse (Silent)
+
+Poison ticks at the start of the enemy side's turn, before anyone attacks, and loses 1 per tick. Accélérant adds ticks: with Accélérant+, Poison N deals N + (N−1) + (N−2) per turn. Vapeurs toxiques+ (3) then exactly refunds the three ticks lost. Winning engine (A0, 2027-01-01): Vapeurs+, Accélérant+, Poignard ×4, Morsure ×2; concentrate the poison on one enemy, block with the rest.
+
+| Card | Cost | Effect | Tier | Why |
+|---|---|---|---|---|
+| Accélérant(+) | 1 | Power: poison ticks 1 (2) more times | S | Triples the poison. Forge it first. Play it once poison is ~10 or more, or as soon as it is drawn in a boss fight. |
+| Vapeurs toxiques(+) | 1 | Power: 2 (3) Poison to all each turn | S | Turn 1 of every fight. |
+| Poignard empoisonné(+) | 1 | 6 (8) dmg, 3 (4) Poison | S | Damage now and later. |
+| Morsure de serpent | 2 | Retenue, 7 Poison | A | Held for the free turn. |
+| Poison mortel | 1 | 5 Poison | A | |
+| Balayage(+) | 2 | 11 (14) block, Affaibli 2 (3) | A | The card for a big or multi-hit turn. |
+| Point faible(+) | 0 | removes Artéfact and block, Vulnérable 2 (3), exhaust | A | Artéfact eats poison: this clears it. |
+| Mirage | — | block = enemy's poison | A late | From Potion de compétence. |
+| Cape et épée+ | 1 | 6 block, 2 Surins | B+ | |
+| Image rémanente+ | 1 | Power, innate: 1 block per card | B+ | |
+| Trancher+ | 0 | 9 dmg | B+ | |
+| Coup de poker | 0 | discard the hand, redraw as many, exhaust | B+ | Play the good cards first; swaps cards locked by Entraves. |
+| Précipitation | 2 | 10 block, 10 dmg | B | |
+| Forme du serpent | 3 | Power: 4 dmg to a random enemy per card | C | Never worth the turn in one run. |
+| Déflagration | 1 | next skill twice | C | Never played. |
+
+Colourless: Défense ultime+ (1: 15 block, A), Bouton de secours (0: 30 block, then no block from cards for 2 turns, A on the last big hit), Frappe ultime (1: 14, B+).
+
+## L'Insensé (Fool)
+
+There is only ONE arrow. While it is stuck in an enemy (Empalé N), other Fleche cards do nothing: N more hits free it, or Empoignade, Déraciner, Coup d'arc bring it back. Visée and Vigueur count on each hit of a multi-hit. Souplesse goes to the next block card and does not expire.
+
+| Card | Cost | Effect | Tier | Why |
+|---|---|---|---|---|
+| Tir jumelé | — | two hits | S | Opener: 22×2 with Arc musical and Akabeko. |
+| Amoindrissement+ | 1 | 12 dmg, doubles Vulnérable and Affaibli 3 turns | S | With Putréfaction, Géantification and Tir jumelé: 252 in one turn. |
+| Putréfaction(+) | 1 | Affaibli 2, Vulnérable 2, exhaust | A | |
+| Tir fleuri(+) | — | arrow, damage and Souplesse | A | Before a Défense: 20–40 block. |
+| Coup d'arc | — | free on an Empalé enemy, arrow back | A | |
+| Déraciner | 0 | arrow back, Vulnérable 3 | A | |
+| Empoignade | — | arrow back | B+ | |
+| Flèches explosives | — | 8 to all on each arrow hit | A | Play it before the arrows. |
+| Marteau Wah | — | doubled on Empalé | A | |
+| Moisson+ | 3 | Retenue, 33 | A | Held for the burst. |
+| Assassiner | 0 | innate, 10 dmg, Vulnérable 1, exhaust | A | With Boîte à musique it is copied. |
+| Mur de sang+ | 2 | lose 2 HP, 20 block | A | The deck lacks block. |
+| Frappe rythmée | — | more with each Mélodie (Wah, Cho, Ki) this turn | B | |
+| Ennui+ | — | Power: draw 3 and 1 Tristesse each turn | B with Extase, X without | Tristesse fills the hand. |
+| Extase+ | — | Power: turns 1 Tristesse into Joie (+1 energy, draw 1) each turn | B with Ennui | Play it before Ennui. |
+
 ## Relics (co-op Blitz run)
 
 Dent de rasoir (every played card upgraded for the fight: S), Boucle de cape (block per card in hand), Mannequin d'entraînement (+3 on Frappe cards), Sac de billes (Vulnérable 1 at start), Sablier de mercure (3 AoE per turn), Pétard de fête (9 AoE at start), Ancre (10 block at start), Masque rouge, Tige de tungstène (−1 per HP loss, also on Érosion), Flûte en os (2 block when Titos attacks), Fraise, Akabeko, Ceinture à potions, Sang de Paël (draw +1), Bois bénis (+1 energy, 3 Hébété). Anneau arc-en-ciel wanted but lost at a co-op bid.
@@ -137,6 +183,8 @@ Solo Blitz 2027-01-01: Potion d'attaque (choose 1 of 3 attacks, free this turn: 
 Solo Blitz win 2027-01-01, relics: Montre à gousset (3 cards or fewer played → draw 3 more next turn: S, play few big cards), Masque serti (a random Power free in hand at fight start: S with one key Power), Pantographe (+25 HP at every boss start: forge at the rest site instead of resting), Vestige battant (20 HP lost at most per turn), Breloque reptile (+3 Force the turn a potion is used: drink on the Pendaison turn), Taquet d'amarrage (14 block turn 2), Gorgerette (Blindage 4), Orichalque (6 block when ending a turn with none), Puzzle centenaire (draw 3 on the first HP loss), Pion (draw 1 per Power), Château de sable (6 random upgrades). Potions: Potion macabre (33 Fatalité: the boss finisher), Potion d'énergie, Potion d'armure (12 block), Potion de célérité (draw 3), Potion de pouvoir (1 of 3 Powers, free: turn 1 of a boss), Jus de fruits (max HP).
 
 Solo Blitz win with Le Régent, 2027-01-01, relics: Dent de Paël (removes 5 cards, one comes back upgraded after each fight: S), Canon miniature (+3 per hit on upgraded attacks: S with multi-hits), Akabeko (Vigueur 8 on the first attack, every hit), Pâte orange (2 colourless cards at fight start: A), Candélabre (+2 energy turn 2), Marteau-piqueur (2 random upgrades per fight), Pergélisol (7 block on the first Power), Pendule (draw 1 every 3 turns), Pierre à aiguiser (2 attacks upgraded), Point bleu pâle is a card. Potions: Duplicateur (next card twice: on an AoE or Comète), Courage du roi (Forge 15).
+
+Solo Blitz wins 2027-01-01 (L'Insensé, La Silencieuse), relics: Chocolat très chaud (+4 energy turn 1: S), Crème glacée (unspent energy is kept: S), Saï (7 block per turn: A), Boîte à musique (copy of the first attack each turn: S), Joyau prismatique (+1 energy per turn: S), Calendrier de pierre (52 to all at the end of turn 7, blockable: count it on bosses), Kusarigama (6 dmg every 3 attacks), Sacoche de préparatifs, Tige de tungstène (halves multi-hits of 2), Pointe de stylo (10th attack ×2), Gorgerette, Nunchaku. Potions: Décoction entropique (fills every slot: drink the others first), Géantification (next attack ×3: on a multi-hit), Affaiblissement (Affaibli 3).
 
 ## Relics seen
 

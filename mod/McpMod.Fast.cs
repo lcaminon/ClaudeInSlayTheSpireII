@@ -102,6 +102,7 @@ public static partial class McpMod
     private const int StableMs = 200;
     private const int StableWhileBusyMs = 2500;
     private const int QuietMs = 700;
+    private const int LeaveScreenMs = 10000;
 
     private static Probe TakeProbe(Func<Dictionary<string, object?>> buildState)
     {
@@ -274,15 +275,23 @@ public static partial class McpMod
     private static bool IsErrorResult(Dictionary<string, object?> result) =>
         result.TryGetValue("status", out var status) && status?.ToString() == "error";
 
+    private static bool IsNotReadyYet(string action, Dictionary<string, object?> result) =>
+        IsErrorResult(result) && (action == "proceed"
+            || (action == "choose_event_option"
+                && result.GetValueOrDefault("error")?.ToString()?.StartsWith("No event options") == true));
+
     private static Dictionary<string, object?> RunActionThenSettle(string action, Dictionary<string, JsonElement> data,
         Func<Dictionary<string, object?>> buildState,
         Func<string, Dictionary<string, JsonElement>, Dictionary<string, object?>> execute,
         string format, bool multiplayer)
     {
         var before = TakeProbe(buildState);
-        var result = execute(action, data);
-        // The proceed button appears a moment after the room is done.
-        for (int i = 0; i < 20 && action == "proceed" && IsErrorResult(result); i++)
+        // The shop stays in the background while its reward is open, and ignores a purchase without saying so.
+        var result = action == "shop_purchase" && before.StateType is "rewards" or "card_reward" or "card_select"
+            ? Error("A reward of the previous purchase is still open: resolve it first.")
+            : execute(action, data);
+        // The proceed button and the options of an event page appear a moment after the previous step.
+        for (int i = 0; i < 20 && IsNotReadyYet(action, result); i++)
         {
             Thread.Sleep(PollMs * 2);
             result = execute(action, data);
@@ -297,7 +306,15 @@ public static partial class McpMod
         bool leavesMenu = action == "menu_select" && before.StateType == "menu"
             && GetString(data, "option")?.Trim().ToLowerInvariant() is "embark" or "continue";
 
-        Settled settled = action == "end_turn"
+        // The next act, or the menu, loads behind a screen that still answers: wait for that screen to go.
+        bool leavesScreen = !multiplayer && (action == "proceed"
+            || (action == "menu_select" && before.StateType == "game_over"));
+        var leaving = Stopwatch.StartNew();
+
+        Settled settled = leavesScreen
+            ? WaitSettled(buildState, before.Fingerprint, GetInt(data, "timeout_ms", 20000), 4000,
+                p => p.StateType != before.StateType || leaving.ElapsedMilliseconds >= LeaveScreenMs)
+            : action == "end_turn"
             ? WaitForNextTurn(buildState, before, multiplayer, GetInt(data, "timeout_ms", multiplayer ? 30000 : 90000))
             : leavesMenu && !multiplayer
                 ? WaitSettled(buildState, before.Fingerprint, GetInt(data, "timeout_ms", 30000), 4000, p => p.StateType != "menu")
