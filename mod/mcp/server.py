@@ -922,7 +922,8 @@ async def mp_play_turn(
 async def mp_wait_for(until: str = "change", timeout_s: int = 30) -> str:
     """[Multiplayer] Block until something happens, then return the state. See wait_for.
 
-    Use "my_turn" after an end-turn vote, "change" or "screen" while teammates choose
+    Use "my_turn" after an end-turn vote (it waits for the next round, and answers
+    "waiting_for_teammates" if they are still playing at the timeout), "change" or "screen" while teammates choose
     (votes, merchant, rewards).
 
     Args:

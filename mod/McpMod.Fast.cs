@@ -30,6 +30,8 @@ public static partial class McpMod
     private static ConditionalWeakTable<Creature, string> _enemyIds = new();
     private static readonly Dictionary<string, int> _enemyIdCounts = new();
     private static int _nextCardUid;
+    private static ConditionalWeakTable<CardModel, string> _teammateCardUids = new();
+    private static int _nextTeammateCardUid;
     private static object? _idScope;
 
     private static void SyncIdScope()
@@ -43,6 +45,20 @@ public static partial class McpMod
         _enemyIds = new ConditionalWeakTable<Creature, string>();
         _enemyIdCounts.Clear();
         _nextCardUid = 0;
+        _teammateCardUids = new ConditionalWeakTable<CardModel, string>();
+        _nextTeammateCardUid = 0;
+    }
+
+    /// <summary>Id of a card in a teammate's hand ("t4"): numbered apart, it can never be taken for one of ours.</summary>
+    internal static string StableTeammateCardUid(CardModel card)
+    {
+        SyncIdScope();
+        if (!_teammateCardUids.TryGetValue(card, out var uid))
+        {
+            uid = $"t{++_nextTeammateCardUid}";
+            _teammateCardUids.Add(card, uid);
+        }
+        return uid;
     }
 
     /// <summary>Id of a card instance, unchanged for the whole combat ("c12").</summary>
@@ -82,6 +98,7 @@ public static partial class McpMod
         public bool HardBusy;
         public bool InCombat;
         public bool MyPlay;
+        public bool MyReady;
         public int Round;
         public string StateType = "unknown";
     }
@@ -140,6 +157,7 @@ public static partial class McpMod
                 if (me != null)
                 {
                     p.MyPlay = IsPlayPhase(me);
+                    p.MyReady = combat.IsPlayerReadyToEndTurn(me);
                     if (!combat.IsOverOrEnding && me.Creature.IsAlive && !p.MyPlay)
                         p.HardBusy = true;
                 }
@@ -173,7 +191,7 @@ public static partial class McpMod
     /// <paramref name="until"/> holds, and the game is idle with a steady state.
     /// </summary>
     private static Settled WaitSettled(Func<Dictionary<string, object?>> buildState, string? before,
-        int timeoutMs, int changeMs, Func<Probe, bool>? until = null)
+        int timeoutMs, int changeMs, Func<Probe, bool>? until = null, Action<Probe>? onProbe = null)
     {
         var clock = Stopwatch.StartNew();
         string? last = null;
@@ -184,6 +202,7 @@ public static partial class McpMod
         while (true)
         {
             var probe = TakeProbe(buildState);
+            onProbe?.Invoke(probe);
             long now = clock.ElapsedMilliseconds;
             everBusy |= probe.SoftBusy || probe.HardBusy;
             if (probe.Fingerprint != last)
@@ -348,21 +367,36 @@ public static partial class McpMod
 
         Func<Probe, bool>? predicate = until switch
         {
-            "my_turn" => p => p.MyPlay || !IsCombatScreen(p.StateType),
+            // After our end-turn vote the phase stays Play until every teammate has voted: that is not our turn.
+            "my_turn" => p => !IsCombatScreen(p.StateType)
+                || (p.MyPlay && (!p.MyReady || p.Round != before.Round)),
             "screen" => p => p.StateType != before.StateType,
             "idle" => _ => true,
             _ => null
         };
-        var settled = WaitSettled(buildState, until == "idle" ? null : before.Fingerprint, timeoutMs, timeoutMs, predicate);
+        // Teammates are compared within one round: the next one discards and redraws every hand.
+        var lastOfRound = before;
+        var settled = WaitSettled(buildState, until == "idle" ? null : before.Fingerprint, timeoutMs, timeoutMs, predicate,
+            p => { if (IsSamePlayPhase(before, p)) lastOfRound = p; });
+        if (settled.Outcome == "timeout" && until == "my_turn" && settled.Probe.MyPlay && settled.Probe.MyReady)
+            settled.Outcome = "waiting_for_teammates";
 
         var result = new Dictionary<string, object?> { ["status"] = "ok", ["message"] = $"wait until {until}" };
-        var events = TeammateEvents(before.State, settled.Probe.State);
+        var events = TeammateEvents(before.State, lastOfRound.State);
         if (events.Count > 0) result["log"] = events;
         AttachState(result, settled, format);
         return result;
     }
 
-    /// <summary>What the teammates did between two states: cards that left or joined their hand, energy, end of turn.</summary>
+    private static bool IsSamePlayPhase(Probe before, Probe now) =>
+        before.InCombat && now.InCombat && before.Round == now.Round
+        && IsPlayPhaseState(before.State) && IsPlayPhaseState(now.State);
+
+    private static bool IsPlayPhaseState(Dictionary<string, object?> state) =>
+        state.GetValueOrDefault("battle") is Dictionary<string, object?> battle
+        && battle.GetValueOrDefault("is_play_phase") is true;
+
+    /// <summary>What the teammates did between two states of the same round: cards that left or joined their hand, energy, end of turn.</summary>
     private static List<string> TeammateEvents(Dictionary<string, object?> before, Dictionary<string, object?> after)
     {
         var events = new List<string>();
@@ -375,16 +409,16 @@ public static partial class McpMod
                 ? $"{playerName} ({now[i].GetValueOrDefault("character")})"
                 : $"P{i + 1} {now[i].GetValueOrDefault("character")}";
 
-            var left = ListOf(then[i], "hand").Select(c => c.GetValueOrDefault("name")?.ToString() ?? "?").ToList();
-            var joined = new List<string>();
-            foreach (string name in ListOf(now[i], "hand").Select(c => c.GetValueOrDefault("name")?.ToString() ?? "?"))
-            {
-                if (!left.Remove(name)) joined.Add(name);
-            }
+            // By card instance, not by name: playing a Strike and drawing another one is two events.
+            var handThen = ListOf(then[i], "hand");
+            var handNow = ListOf(now[i], "hand");
+            var left = CardNamesMissingFrom(handThen, handNow);
+            var joined = CardNamesMissingFrom(handNow, handThen);
             string energy = Equals(then[i].GetValueOrDefault("energy"), now[i].GetValueOrDefault("energy"))
                 ? ""
-                : $" (energy {then[i].GetValueOrDefault("energy")} -> {now[i].GetValueOrDefault("energy")})";
-            if (left.Count > 0) events.Add($"{who} played or lost: {string.Join(", ", left)}{energy}");
+                : $"energy {then[i].GetValueOrDefault("energy")} -> {now[i].GetValueOrDefault("energy")}";
+            if (left.Count > 0) events.Add($"{who} played or lost: {string.Join(", ", left)}{(energy.Length > 0 ? $" ({energy})" : "")}");
+            else if (energy.Length > 0) events.Add($"{who}: {energy}");
             if (joined.Count > 0) events.Add($"{who} got in hand: {string.Join(", ", joined)}");
 
             bool wasReady = then[i].GetValueOrDefault("is_ready_to_end_turn") is true;
@@ -393,6 +427,13 @@ public static partial class McpMod
             if (!isReady && wasReady) events.Add($"{who} took back their end of turn");
         }
         return events;
+    }
+
+    private static List<string> CardNamesMissingFrom(List<Dictionary<string, object?>> cards, List<Dictionary<string, object?>> others)
+    {
+        var uids = others.Select(c => c.GetValueOrDefault("uid")?.ToString()).ToHashSet();
+        return cards.Where(c => !uids.Contains(c.GetValueOrDefault("uid")?.ToString()))
+            .Select(c => c.GetValueOrDefault("name")?.ToString() ?? "?").ToList();
     }
 
     private static HashSet<string> HandUids(Probe probe)

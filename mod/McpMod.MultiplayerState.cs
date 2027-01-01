@@ -446,6 +446,7 @@ public static partial class McpMod
             foreach (var card in combatState.Hand.Cards)
             {
                 var info = BuildCardInfo(card);
+                info["uid"] = StableTeammateCardUid(card);
                 info["description"] = SafeGetCardDescription(card);
                 hand.Add(info);
             }
