@@ -54,7 +54,8 @@ public static partial class McpMod
                 string aliveTag = p["is_alive"] is false ? " [DEAD]" : "";
                 string readyTag = p.TryGetValue("is_ready_to_end_turn", out var rdy) && rdy is true ? " [READY]" : "";
                 string nameTag = p.GetValueOrDefault("name") is string playerName && playerName.Length > 0 ? $" ({playerName})" : "";
-                sb.AppendLine($"- **{p["character"]}**{nameTag}{youTag}{aliveTag}{readyTag} - HP: {p["hp"]}/{p["max_hp"]} | Gold: {p["gold"]}");
+                string blockTag = p.GetValueOrDefault("block") is { } block ? $" | Block: {block}" : "";
+                sb.AppendLine($"- **{p["character"]}**{nameTag}{youTag}{aliveTag}{readyTag} - HP: {p["hp"]}/{p["max_hp"]}{blockTag} | Gold: {p["gold"]}");
 
                 // Show teammate pets inline
                 if (p.TryGetValue("pets", out var tPetsObj) && tPetsObj is List<Dictionary<string, object?>> tPets)
@@ -77,8 +78,10 @@ public static partial class McpMod
                         NoteDescription("card", card.GetValueOrDefault("name"), card.GetValueOrDefault("description"));
                         cards.Add($"{card.GetValueOrDefault("name")} ({card.GetValueOrDefault("cost")})");
                     }
-                    sb.AppendLine($"  - Energy {p.GetValueOrDefault("energy")} | Hand {tHand.Count}: {string.Join(", ", cards)}");
+                    sb.AppendLine($"  - Energy {p.GetValueOrDefault("energy")} | Draw {p.GetValueOrDefault("draw_pile_count")} | Hand {tHand.Count}: {string.Join(", ", cards)}");
                 }
+                if (p.GetValueOrDefault("hand_error") is { } handError)
+                    sb.AppendLine($"  - Hand unreadable: {handError}");
             }
             sb.AppendLine();
         }
