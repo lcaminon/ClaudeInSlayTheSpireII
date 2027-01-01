@@ -19,6 +19,8 @@ Pacing: the mod queues actions, so a state read right after an action is stale. 
 
 After every fight: a short report in French — what happened, the turns that could have been played better (over-block, missed kill threshold, unused draw/poison), and the rule applied to the next fight.
 
+Before a fight against an enemy you do not know, or a card pick, read `references/bestiary.md` and `references/cards.md` (next to this file): known patterns, plans, card tiers. After each run, add what was learned there (new enemy, new card, corrected tier).
+
 Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, an action errors twice, a potion or relic prompt is ambiguous, or the run is about to end (boss death imminent, no outs).
 
 ## Screen cheatsheet
@@ -33,8 +35,8 @@ Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, 
 | `map` | `map_choose_node(node_index)` from `next_options` |
 | `event` | `event_choose_option(option_index)`, `event_advance_dialogue` while `in_dialogue` |
 | `rest_site` | `rest_choose_option(option_index)`, `proceed_to_map` |
-| `shop`/`fake_merchant` | `shop_purchase(item_index)`, `proceed_to_map`. Blitz shop (`is_blitz`): items are free services limited by `choices_remaining`; some open `card_select`/`rewards`. |
-| `treasure` | `treasure_claim_relic(index)`, `proceed_to_map` |
+| `shop`/`fake_merchant` | `shop_purchase(item_index)`, `proceed_to_map`. Blitz shop (`is_blitz`): free services limited by `choices_remaining`. Loop: pick → if the state becomes `rewards`/`card_select`, resolve it (claim, pick card, confirm) → re-read, you are back in the shop → pick again, until `choices_remaining` is 0. Only then `proceed_to_map`: it closes the shop for good and starts the elite. |
+| `treasure` | `treasure_claim_relic(0)` once per relic listed (the list shrinks, always index 0), then `proceed_to_map`. Every relic in the chest is yours. |
 | `card_select` | `deck_select_card`, `deck_confirm_selection`, `deck_cancel_selection`. A pick of N cards auto-confirms after the Nth select; a single pick shows a preview to confirm. |
 | `bundle_select` | `bundle_select`, `bundle_confirm_selection`, `bundle_cancel_selection` |
 | `relic_select` | `relic_select(index)`, `relic_skip` |
@@ -59,7 +61,7 @@ Combat, every turn, in this order:
 
 10. Death effects: an enemy whose status says it hurts you when it dies (Géant de la Cascade: Éruption de vapeur, grows every turn, hits at the end of your next turn as an attack, blockable) is not dead when its HP hit 0: it becomes invulnerable for one turn and explodes. Kill it only with HP + block in hand above that number, or hold the kill and block. Putrilimaces (Affamé): each kill stuns the others and gives them +4 Force, so kill one per turn and use the stun turns to hit.
 
-Mod pitfalls: enemy ids are renumbered after a death (`X_1` becomes `X_0`), re-read the state after every kill before targeting. Displayed card damage includes your Weak but not the enemy's Vulnerable. Chest: claim every relic listed (loop on index 0), they are all yours. Blitz merchant: after a service that opens a reward or card screen, re-read the state and keep buying until `choices_remaining` is 0; `proceed_to_map` closes the shop for good.
+Mod pitfalls: enemy ids are renumbered after a death (`X_1` becomes `X_0`), re-read the state after every kill before targeting. Displayed card damage includes your Weak but not the enemy's Vulnerable. `rewards_claim` on a card reward opens `card_reward`, on a relic/potion it is immediate; the list shrinks after each claim, so claim index 0 repeatedly. `Coup de boule`'s `card_select` lists the discard pile only. An enemy death effect can leave the enemy alive with huge HP for one turn (`999999999`): that is the death blow, not a bug.
 
 Card-specific traps: "Ma vie pour toi" (Titos) only absorbs damage up to Titos's own HP, at 1 HP it is almost nothing.
 
