@@ -1,3 +1,7 @@
 {
-  "disabledMcpjsonServers": ["sts2"]
+  "disabledMcpjsonServers": ["sts2"],
+  "permissions": {
+    "allow": ["mcp__plugin_sts2_sts2__*", "Edit(/Logs/**)"],
+    "ask": ["mcp__plugin_sts2_sts2__delete_profile", "mcp__plugin_sts2_sts2__switch_profile"]
+  }
 }
