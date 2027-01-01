@@ -51,7 +51,13 @@ try
     $exe = if ($found) { $found.Source } else { Join-Path $HOME ".local\bin\claude.exe" }
     if (-not (Test-Path $exe)) { Write-Log "claude.exe not found"; exit 1 }
 
-    $claude = Start-Process $exe -ArgumentList '--plugin-dir', '.', '"/sts2:auto"' -WorkingDirectory $root -WindowStyle Minimized -PassThru
+    # A visible terminal, to answer Claude Code's questions, but without taking the focus from the game (4 = SW_SHOWNOACTIVATE).
+    $window = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]4; Title = "Claude - Slay the Spire 2" }
+    $created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+        CommandLine = "`"$exe`" --plugin-dir . `"/sts2:auto`""; CurrentDirectory = $root; ProcessStartupInformation = $window
+    }
+    if ($created.ReturnValue -ne 0) { Write-Log "could not start Claude (code $($created.ReturnValue))"; exit 1 }
+    $claude = Get-Process -Id $created.ProcessId
     Write-Log "started Claude $($claude.Id) for game $GamePid"
 
     while ((Get-Process -Id $GamePid -ErrorAction SilentlyContinue) -and -not $claude.HasExited) { Start-Sleep -Seconds 2 }

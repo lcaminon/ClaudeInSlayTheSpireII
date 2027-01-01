@@ -78,7 +78,7 @@ Le bouton est installé avec le mod. Si le plugin était déjà installé avant 
 
 ### Ouvrir Claude avec le jeu
 
-Pour ne plus lancer la commande à la main, taper une fois `/sts2:autostart on` dans Claude Code, après avoir utilisé `/sts2:auto` au moins une fois depuis le dossier cloné. Au prochain lancement du jeu, le mod ouvre Claude dans une fenêtre réduite, et la ferme quelques secondes après le jeu. Si une session attend déjà le bouton, il n'en ouvre pas d'autre.
+Pour ne plus lancer la commande à la main, taper une fois `/sts2:autostart on` dans Claude Code, après avoir utilisé `/sts2:auto` au moins une fois depuis le dossier cloné. Au prochain lancement du jeu, le mod ouvre Claude dans un terminal visible, sans prendre la place du jeu au premier plan, et le ferme quelques secondes après le jeu. Si une session attend déjà le bouton, il n'en ouvre pas d'autre.
 
 C'est désactivé par défaut. Chaque lancement du jeu utilise un peu du forfait Claude, car Claude lit ses notes avant d'attendre le bouton, même si on ne clique jamais. `/sts2:autostart off` l'arrête. En cas de souci, regarder `Logs/auto-start.log` dans le dossier cloné.
 
