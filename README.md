@@ -40,10 +40,23 @@ Prérequis : Windows, le jeu sur Steam en branche bêta (v0.115+), [Git](https:/
 ## Commandes
 
 - `/sts2:play [perso] [standard|blitz|daily|coop] [ascension]` : joue depuis l'écran courant.
+- `/sts2:auto` : attend le bouton en jeu, voir ci-dessous.
 - `/sts2:review` : relit le journal d'une partie et améliore le skill.
 - `/sts2:status` : jeu, mod, pont HTTP.
 - `/sts2:enable`, `/sts2:disable` : déplace le mod dans ou hors de `mods/` (jeu fermé).
 - `/sts2:rebuild` : recompile après un patch du jeu.
+
+## Mode auto
+
+Un bouton à droite de l'écran, visible pendant une partie, confie la partie à Claude et la reprend.
+
+1. Dans Claude Code, lancer `/sts2:auto` et laisser la session ouverte. Elle attend le bouton sans consommer de tokens.
+2. En jeu, cliquer sur **Auto : laisser jouer Claude**. Le bouton passe au vert et Claude joue depuis l'écran courant.
+3. Cliquer à nouveau pour reprendre la main. Une carte déjà lancée se termine, rien d'autre ne part, même au milieu d'un tour. Claude résume ce qu'il a joué puis se remet en attente.
+
+Le bouton orange signifie que le mode est activé mais qu'aucune session Claude ne répond. Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué, et n'en lance jamais une nouvelle.
+
+Pour que Claude ne reste pas bloqué sur une demande d'autorisation pendant une absence, les outils du jeu doivent être autorisés. C'est fait si Claude Code est ouvert dans le dossier cloné (`.claude/settings.json`). Ailleurs, ajouter `"mcp__plugin_sts2_sts2__*"` à `permissions.allow` dans ses réglages.
 
 ## Contenu
 

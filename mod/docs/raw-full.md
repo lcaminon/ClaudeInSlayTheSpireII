@@ -12,6 +12,8 @@ HTTP API served by the STS2_MCP mod on `localhost:15526`. No authentication. Loc
 - `GET  /api/v1/wiki` — fuzzy-search discovered card/relic wiki entries
 - `GET  /api/v1/profiles` — list profile slots
 - `POST /api/v1/profiles` — switch or delete profile slots
+- `GET  /api/v1/auto` — read the auto mode button
+- `POST /api/v1/auto` — wait for the button, or give the controls back
 
 The endpoints are mutually exclusive: calling singleplayer during a multiplayer run (or vice versa) returns HTTP 409.
 
@@ -1042,6 +1044,31 @@ Delete an inactive profile slot:
 | `profile_id` | int | Yes | Profile slot, from 1 to 3 |
 
 Switching is rejected during a run. Deleting the active profile is rejected; switch away first if you need to remove a slot.
+
+---
+
+## Auto mode
+
+An in-game button, shown during a run, lends the run to a waiting client. Only the button switches auto mode on; HTTP can only wait for it or switch it off.
+
+`GET /api/v1/auto`:
+
+```jsonc
+{
+  "status": "ok",
+  "on": true,
+  "ticket": 3,             // new at each switch-on; omitted when off
+  "claude": "playing",     // "playing", "ready" (waiting for the button) or "absent"
+  "note": "...",           // reason of the last release, if any
+  "multiplayer": false
+}
+```
+
+`POST /api/v1/auto`, same answer:
+- `{ "action": "wait", "timeout_ms": 10000 }`: blocks until the button is on or the time is up (max 60000).
+- `{ "action": "release", "ticket": 3, "note": "run over" }`: switches auto mode off. Ignored if the ticket is not the current one.
+
+Send `"auto": <ticket>` with every game action. Once the player clicks again, the mod refuses the action, stops a running `play_turn` before its next card, ends a `wait` early, and adds `auto_off` to the answer. Requests without `auto` are never refused.
 
 ---
 

@@ -10,7 +10,7 @@ import json
 import sys
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import Context, FastMCP
 
 mcp = FastMCP("sts2")
 
@@ -43,6 +43,10 @@ def _profiles_url() -> str:
     return f"{_base_url}/api/v1/profiles"
 
 
+def _auto_url() -> str:
+    return f"{_base_url}/api/v1/auto"
+
+
 def _get_client() -> httpx.AsyncClient:
     global _http
     if _http is None:
@@ -53,6 +57,12 @@ def _get_client() -> httpx.AsyncClient:
 
 # Pause between the cards of a play_turn, so a person can follow on screen. 0 = as fast as the game allows.
 _pace_ms: int = 0
+
+# Auto mode ticket sent with every action. 0: normal session, no check. _AUTO_STANDBY: in auto mode
+# without the controls, the mod refuses everything. Above 0: what the in-game button gave.
+_AUTO_STANDBY = -1
+_auto_ticket: int = 0
+_auto_wait_id: int = 0
 
 
 def _render(text: str) -> str:
@@ -66,7 +76,9 @@ def _render(text: str) -> str:
 
     state = data["state"]
     lines: list[str] = []
-    if data.get("error"):
+    if data.get("auto_off"):
+        lines.append(f"AUTO MODE OFF: {data['auto_off']}")
+    if data.get("error") and data["error"] != data.get("auto_off"):
         lines.append(f"ERROR: {data['error']}")
     for entry in data.get("log", []):
         lines.append(f"- {entry}")
@@ -83,7 +95,8 @@ def _render(text: str) -> str:
 
 
 def _with_wait(body: dict) -> dict:
-    return {"wait": True, "format": "compact", **body}
+    auto = {"auto": _auto_ticket} if _auto_ticket else {}
+    return {"wait": True, "format": "compact", **auto, **body}
 
 
 async def _get(params: dict | None = None) -> str:
@@ -150,7 +163,15 @@ async def _profiles_get() -> str:
     return r.text
 
 
+async def _auto_post(body: dict) -> dict:
+    r = await _get_client().post(_auto_url(), json=body)
+    r.raise_for_status()
+    return r.json()
+
+
 async def _profiles_post(body: dict) -> str:
+    if _auto_ticket:
+        raise RuntimeError("profiles cannot be changed in auto mode")
     r = await _get_client().post(_profiles_url(), json=body)
     r.raise_for_status()
     return r.text
@@ -236,6 +257,85 @@ async def set_pace(pace_ms: int) -> str:
     global _pace_ms
     _pace_ms = max(0, min(int(pace_ms), 5000))
     return f"pace set to {_pace_ms} ms"
+
+
+@mcp.tool()
+async def auto_wait(ctx: Context) -> str:
+    """[Auto mode] Stand by until the player clicks the in-game auto button, then return the state.
+
+    Can take hours and may go on in the background: that is normal, do not poll and do not
+    call it twice. Survives the game being closed and started again. Until it returns, and
+    again after the player clicks a second time, the mod refuses every action of this
+    session ("AUTO MODE OFF"): stop playing at once and call auto_wait again.
+    """
+    global _auto_ticket, _auto_wait_id
+    _auto_wait_id += 1
+    me = _auto_wait_id
+    _auto_ticket = _AUTO_STANDBY
+    rounds = 0
+    try:
+        while True:
+            status: dict = {}
+            try:
+                status = await _auto_post({"action": "wait", "timeout_ms": 10000})
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code == 404:
+                    return "Error: the installed mod has no auto mode. Close the game and run /sts2:rebuild."
+                await asyncio.sleep(5)
+            except httpx.TransportError:
+                await asyncio.sleep(5)  # game closed or starting
+            if me != _auto_wait_id:
+                return "This wait was replaced or cancelled. Do nothing."
+            if status.get("on"):
+                break
+            rounds += 1
+            await ctx.report_progress(rounds)  # keeps the client from timing out an idle call
+
+        _auto_ticket = status["ticket"]
+        multiplayer = bool(status.get("multiplayer"))
+        post = _mp_post if multiplayer else _post
+        state = await post({"action": "wait", "until": "idle", "timeout_ms": 15000})
+        tools = "co-op run: use the mp_ tools" if multiplayer else "single player run"
+        return f"AUTO MODE ON, you have the controls ({tools}).\n\n{state}"
+    except Exception as e:
+        return _handle_error(e)
+
+
+@mcp.tool()
+async def auto_release(note: str) -> str:
+    """[Auto mode] Give the controls back to the player and switch the in-game button off.
+
+    For a run that ended or a screen you cannot handle. Then call auto_wait to stand by again.
+
+    Args:
+        note: Why, in a few words in the player's language; shown in the button's tooltip.
+    """
+    global _auto_ticket
+    if _auto_ticket <= 0:
+        return "You do not have the controls."
+    try:
+        await _auto_post({"action": "release", "ticket": _auto_ticket, "note": note[:120]})
+        _auto_ticket = _AUTO_STANDBY
+        return "Controls given back."
+    except Exception as e:
+        return _handle_error(e)
+
+
+@mcp.tool()
+async def auto_leave() -> str:
+    """[Auto mode] Leave auto mode for this session: the button no longer calls it, actions work normally again.
+
+    Only when the user asks for it, or asks for a normal play session.
+    """
+    global _auto_ticket, _auto_wait_id
+    _auto_wait_id += 1
+    ticket, _auto_ticket = _auto_ticket, 0
+    try:
+        if ticket > 0:
+            await _auto_post({"action": "release", "ticket": ticket})
+        return "Auto mode left."
+    except Exception as e:
+        return _handle_error(e)
 
 
 @mcp.tool()

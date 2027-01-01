@@ -10,3 +10,4 @@ The same changes, as one commit on top of that PR: https://github.com/lcaminon/S
 - Co-op chest: relics read from the holders in use, each player's bid and the round shown.
 - Co-op: each teammate's platform name, energy, hand and draw pile count in the party block; `wait` reports what each teammate played.
 - Fast bridge (`McpMod.Fast.cs`): stable card and enemy ids, actions that wait for the game to settle and return the new state, `play_turn`, `wait`, compact text state.
+- Auto mode (`McpMod.Auto.cs`): in-game button that lends the run to a waiting Claude and takes it back at once, `/api/v1/auto`, tools `auto_wait`, `auto_release`, `auto_leave`.
