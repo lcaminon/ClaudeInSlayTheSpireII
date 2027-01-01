@@ -12,5 +12,6 @@ Post-run review. Read, do not play: no `mcp__plugin_sts2_sts2__*` call.
    - an enemy or card fact missing in the references (add the row: HP, pattern, plan; or card, cost, effect, tier, why);
    - a one-off mistake already covered by an existing rule (count it, do not add a rule).
 4. Apply the edits. Keep the skill short: merge with existing lines rather than appending, delete a rule the run proved wrong.
+   Then update `references/characters.md`: best ascension won and next one for the character played, and one dated line on the current favourite character and why (append, keep the old lines).
 5. Commit with a short English message in the present tense (`Skill: ...`), co-authored as the repo does.
 6. Report in French, briefly: result of the run, the three costliest mistakes with the better play, what changed in the skill and references, what stays a one-off. Note any journal gap (missing turn lines, no tight-turn count) so the next run journals better.
