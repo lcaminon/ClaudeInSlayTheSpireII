@@ -70,6 +70,21 @@ Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP i
 | Eidolon+ | 1 | play all Éthéré cards in exhaust | B | Only with Décomposition exhausted. |
 | Feu follet | 0 | +1 energy, exhaust | B | Fine from a Potion de compétence. |
 | Enfers | 2 | teammates' damage this turn → Fatalité | X in co-op | Needs teammates still playing; usually wasted since Claude acts last. |
+| Semence | 2 | Retenue, 12 dmg to all | A | Wipes small packs (Limons, Larves); hold it for the adds. Weak on a single boss. |
+| Détonation osseuse(+) | 1 | Titos 9 (12) AoE, 9 (12) block, Titos dies | A | Damage and block in one card; Titos is back next turn at 1 HP. Not the turn before a big hit if Garde du corps is not in hand. |
+| Exaction | 1 | 10 dmg, adds an Âme (draw 2, exhaust) to the draw pile | A | Damage now, draw later. |
+| Claquement de doigts(+) | 1 | Titos 7 (10) dmg, gives Retenue to a hand card for the fight | A | Put the Retenue on a Défense: a block card held for the boss's big turn. On a Frappe it is wasted. |
+| Frappe du fléau | 1 | 9 dmg + as much Fatalité | B | 18 effective with other Fatalité; alone, the 9 Fatalité rarely matters. |
+| Râblure | 2 | Invoke 4, 7 block | B+ | 11 absorbed for 2; take it when the deck has only the 4 Défense. |
+| Va chercher | 0 | Titos 3 dmg, draw 1 the first time each turn | A | Free hit and draw; burns Glissant/Artéfact stacks for nothing. |
+| Purge | 1 | Invoke 3, exhaust a draw-pile card | B | Feeds Titos and removes a Curse or a Plaie. |
+| La faux | 2 | 13 dmg, +5 permanently, exhaust | B | Seen from Potion d'attaque. |
+| Moisson | 3 | Retenue, 27 dmg | B | From Potion d'attaque it is 27 for free: take it over La faux on a boss. |
+| Voile(+) | 1 | power: 3 (4) block per Fatalité application | C | Needs several Fatalité cards. |
+| À l'attaque ! | 1 | Titos 5 dmg, Invoke 3 each time Titos hits that enemy this turn | C | Needs Raser/Déchaînement in the same hand. |
+| Adjuration | 1 | next turn Invoke 2 and +2 energy | B | Not tried. |
+| Tour de chair | 2 | power: 9 dmg whenever you apply a debuff | C solo | Needs debuff cards. |
+| Doute (Curse) | — | unplayable, Affaibli 1 if in hand at end of turn | — | From Soins maudits: −25 % damage about one turn in three. |
 
 ## Relics (co-op Blitz run)
 
@@ -78,6 +93,8 @@ Dent de rasoir (every played card upgraded for the fight: S), Boucle de cape (bl
 ## Potions (co-op run)
 
 Fortifiant (triple block), Don de Mazaleth, Potion d'entrave (−7 Force on all, one turn: use on the biggest attack turn), Sérum de stabilité (retain hand 2 turns), Potion de compétence (free Skill), Potion de vantardise (+10 Force one turn: only with 3+ attacks in hand).
+
+Solo Blitz 2027-01-01: Potion d'attaque (choose 1 of 3 attacks, free this turn: keep for the boss after its shield, pick the biggest), Huile de poissâme (+1 Force, +1 Dextérité for the fight: boss turn 1), Sérum de stabilité (hand retained 2 turns: use on a free turn holding Défense). Relics: Ancre (10 block turn 1), Casse-tête vexant (random card in hand at fight start, free that turn, stays in the deck for the fight), Os à viande (+12 HP after a fight ended at ≤ 50 %), Fard pétillant (+1 Force/Dex from turn 3).
 
 ## Relics seen
 
