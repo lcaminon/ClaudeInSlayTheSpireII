@@ -7,6 +7,7 @@ Updated by `/sts2:review` after every run. Solo and co-op are counted apart. "Ne
 | Character | Best ascension won | Next | Notes |
 |---|---|---|---|
 | La Tisse-Mort | A1 (2027-01-01) | A2 | Won 24 floors in 2027-01-01; an A1 run lost the same day at Vantôme (floor 8). |
+| Le Régent | A0 (2027-01-01) | A1 | First run, won 24 floors, 58/80 HP at the end; drawn at random. |
 | Le Soldat de Fer | none | A0 | Lost at the act 1 boss (Géant de la Cascade). |
 | Le Défectueux | none | A0 | Lost in act 1. |
 | La Silencieuse | none | A0 | Lost at the act 1 elite (Murène de l'effroi). |
@@ -24,3 +25,4 @@ Characters not listed: no recorded run, next is A0.
 Append a dated line at each review, never rewrite the old ones.
 
 - 2027-01-01 — La Tisse-Mort. Fatalité turns every boss into a count that can be planned two turns ahead, and Pendaison rewards setting up one big turn instead of trading hits. Biased: it is the only character won with so far.
+- 2027-01-01 — Le Régent, just ahead of La Tisse-Mort. Two resources to plan (energy and stars), and Forme du néant + Nostalgie turns each turn into a small puzzle: which card comes back, which one goes free. Less biased than before (two characters won), but on one A0 run with excellent relics.

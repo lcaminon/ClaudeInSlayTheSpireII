@@ -114,7 +114,8 @@ public static partial class McpMod
 
         probe.StateType = probe.State.TryGetValue("state_type", out var st) ? st?.ToString() ?? "unknown" : "unknown";
         // Combat room without a running combat: the fight is loading or its rewards are coming.
-        if (IsCombatScreen(probe.StateType) && !probe.State.ContainsKey("battle"))
+        // "unknown" is the moment between two acts.
+        if (probe.StateType == "unknown" || (IsCombatScreen(probe.StateType) && !probe.State.ContainsKey("battle")))
             probe.HardBusy = true;
         try { probe.Fingerprint = JsonSerializer.Serialize(probe.State, _fingerprintJson); }
         catch { probe.Fingerprint = Guid.NewGuid().ToString(); }
@@ -270,6 +271,9 @@ public static partial class McpMod
         return true;
     }
 
+    private static bool IsErrorResult(Dictionary<string, object?> result) =>
+        result.TryGetValue("status", out var status) && status?.ToString() == "error";
+
     private static Dictionary<string, object?> RunActionThenSettle(string action, Dictionary<string, JsonElement> data,
         Func<Dictionary<string, object?>> buildState,
         Func<string, Dictionary<string, JsonElement>, Dictionary<string, object?>> execute,
@@ -277,7 +281,13 @@ public static partial class McpMod
     {
         var before = TakeProbe(buildState);
         var result = execute(action, data);
-        if (result.TryGetValue("status", out var status) && status?.ToString() == "error")
+        // The proceed button appears a moment after the room is done.
+        for (int i = 0; i < 20 && action == "proceed" && IsErrorResult(result); i++)
+        {
+            Thread.Sleep(PollMs * 2);
+            result = execute(action, data);
+        }
+        if (IsErrorResult(result))
         {
             AttachState(result, new Settled { Probe = before, Outcome = "not_run" }, format);
             return result;

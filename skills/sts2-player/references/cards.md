@@ -96,6 +96,34 @@ Titos ("Ma vie pour toi") only absorbs attack damage up to its own HP: at 1 HP i
 | Tour de chair | 2 | power: 9 dmg whenever you apply a debuff | C solo | Needs debuff cards. |
 | Doute (Curse) | — | unplayable, Affaibli 1 if in hand at end of turn | — | From Soins maudits: −25 % damage about one turn in three. |
 
+## Le Régent (Regent)
+
+Stars stay from turn to turn, energy does not. Droit divin gives 3 stars at fight start. Forge N adds N damage to Lame souveraine (2 energy, kept in hand) and creates it if needed. Winning engine (A0, 2027-01-01): Forme du néant + Nostalgie, fed by Pléiades+, Comète+, Hors d'état+: the first card of the turn is free and comes back on top of the draw pile, and a draw card (Luminosité+) played after it gives a second play the same turn.
+
+| Card | Cost | Effect | Tier | Why |
+|---|---|---|---|---|
+| Forme du néant(+) | 3 | Power, Éthéré: ends the turn; the first 2 cards each turn cost 0, stars included | S | Play the expensive cards first. With Masque serti and no other Power it is free on turn 1 of every fight. Convergence does not save it from Éthéré. |
+| Pléiades(+) | 2 (1) + 7★ | 7 dmg to all, 7 times | S | Every flat bonus counts 7 times: Vigueur, Force potions, Canon miniature, Vulnérable. |
+| Comète(+) | 5★ | 33 (44) dmg, Affaibli 3, Vulnérable 3 | S | Opens the burst on every boss. Burn Artéfact first (Chute d'étoile). |
+| Reflet miroir(+) | 1 + 3★ | 15 (20) block, blocked attack damage goes back | A | Block and damage on a big hit; the more total block, the more is returned. |
+| Luminosité+ | 1 | 2★, draw 1, draw 1 more next turn | A | Stars, draw, and the redraw of a card put back on top. |
+| Cache secrète(+) | 1 | 1★, next turn 3 (4)★ | A | Pays a Comète one turn later. |
+| Hors d'état(+) | 3 | 30 (38) dmg, 5★ on a kill | A with Forme, C without | |
+| Nostalgie | 1 | Power (colourless): the first Attack or Skill each turn goes back on top | S with Forme | Choose the first card of the turn for next turn too. |
+| Puissance céleste | 2 | 6×3 | A | With Akabeko, Vigueur 8 counts on each hit. |
+| Entaille photonique(+) | 1 | 10 (13) dmg, draw 1 (2), put a hand card on top | A | Put back a card that Luminosité will redraw, or Coup de poing royal (+4 per draw). |
+| Le forgeron | 1 + 4★ | Forge 30 | A | 40 damage Lame for the whole fight. |
+| Châtiment+ | 1 | 10 dmg, Forge 7 + 7 per hit already dealt this turn | A | Play it after the other attacks. |
+| Coup de poing royal(+) | 1 | 8 dmg, +4 (6) each time it is drawn | B+ | Grows in boss fights. |
+| Pulsation astrale(+) | 3★ | 6 (8)×2 to all | A | |
+| Butin de guerre+ | 1 | Forge 9, draw 2 | B+ | |
+| Trajectoire de collision | 0 | 10 dmg, adds a Débris to hand | B+ | |
+| Courant pailleté | 2 | 11 block, 5 next turn | B+ | |
+| Chute d'étoile | 2★ | 8 dmg, Affaibli 1, Vulnérable 1 | A | Burns 2 Artéfact for no energy. |
+| Monologue | 0 | +1 Force per card played this turn | A | From Potion de compétence: first card of a big turn. |
+
+Colourless seen: Sacrement (all rares of the draw pile to hand: S turn 1), Convergence, Atterrissage forcé (21 to all), Croissant de lance, Jackpot, Onde de choc, Impatience (draw if no attack in hand: play attacks first).
+
 ## Relics (co-op Blitz run)
 
 Dent de rasoir (every played card upgraded for the fight: S), Boucle de cape (block per card in hand), Mannequin d'entraînement (+3 on Frappe cards), Sac de billes (Vulnérable 1 at start), Sablier de mercure (3 AoE per turn), Pétard de fête (9 AoE at start), Ancre (10 block at start), Masque rouge, Tige de tungstène (−1 per HP loss, also on Érosion), Flûte en os (2 block when Titos attacks), Fraise, Akabeko, Ceinture à potions, Sang de Paël (draw +1), Bois bénis (+1 energy, 3 Hébété). Anneau arc-en-ciel wanted but lost at a co-op bid.
@@ -107,6 +135,8 @@ Fortifiant (triple block), Don de Mazaleth, Potion d'entrave (−7 Force on all,
 Solo Blitz 2027-01-01: Potion d'attaque (choose 1 of 3 attacks, free this turn: keep for the boss after its shield, pick the biggest), Huile de poissâme (+1 Force, +1 Dextérité for the fight: boss turn 1), Sérum de stabilité (hand retained 2 turns: use on a free turn holding Défense). Relics: Ancre (10 block turn 1), Casse-tête vexant (random card in hand at fight start, free that turn, stays in the deck for the fight), Os à viande (+12 HP after a fight ended at ≤ 50 %), Fard pétillant (+1 Force/Dex from turn 3).
 
 Solo Blitz win 2027-01-01, relics: Montre à gousset (3 cards or fewer played → draw 3 more next turn: S, play few big cards), Masque serti (a random Power free in hand at fight start: S with one key Power), Pantographe (+25 HP at every boss start: forge at the rest site instead of resting), Vestige battant (20 HP lost at most per turn), Breloque reptile (+3 Force the turn a potion is used: drink on the Pendaison turn), Taquet d'amarrage (14 block turn 2), Gorgerette (Blindage 4), Orichalque (6 block when ending a turn with none), Puzzle centenaire (draw 3 on the first HP loss), Pion (draw 1 per Power), Château de sable (6 random upgrades). Potions: Potion macabre (33 Fatalité: the boss finisher), Potion d'énergie, Potion d'armure (12 block), Potion de célérité (draw 3), Potion de pouvoir (1 of 3 Powers, free: turn 1 of a boss), Jus de fruits (max HP).
+
+Solo Blitz win with Le Régent, 2027-01-01, relics: Dent de Paël (removes 5 cards, one comes back upgraded after each fight: S), Canon miniature (+3 per hit on upgraded attacks: S with multi-hits), Akabeko (Vigueur 8 on the first attack, every hit), Pâte orange (2 colourless cards at fight start: A), Candélabre (+2 energy turn 2), Marteau-piqueur (2 random upgrades per fight), Pergélisol (7 block on the first Power), Pendule (draw 1 every 3 turns), Pierre à aiguiser (2 attacks upgraded), Point bleu pâle is a card. Potions: Duplicateur (next card twice: on an AoE or Comète), Courage du roi (Forge 15).
 
 ## Relics seen
 
