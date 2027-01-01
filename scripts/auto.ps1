@@ -52,9 +52,10 @@ try
     if (-not (Test-Path $exe)) { Write-Log "claude.exe not found"; exit 1 }
 
     # A visible terminal, to answer Claude Code's questions, but without taking the focus from the game (4 = SW_SHOWNOACTIVATE).
+    # Windows Terminal ignores that setting, so open the classic console explicitly.
     $window = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]4; Title = "Claude - Slay the Spire 2" }
     $created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
-        CommandLine = "`"$exe`" --plugin-dir . `"/sts2:auto`""; CurrentDirectory = $root; ProcessStartupInformation = $window
+        CommandLine = "`"$env:SystemRoot\System32\conhost.exe`" `"$exe`" --plugin-dir . `"/sts2:auto`""; CurrentDirectory = $root; ProcessStartupInformation = $window
     }
     if ($created.ReturnValue -ne 0) { Write-Log "could not start Claude (code $($created.ReturnValue))"; exit 1 }
     $claude = Get-Process -Id $created.ProcessId
