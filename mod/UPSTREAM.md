@@ -2,6 +2,10 @@
 
 Vendored from https://github.com/Gennadiyev/STS2MCP, branch of PR #143 "Fix game API compatibility with STS2 v0.115" (commit 2f0581d, on top of main 55e0648), MIT licence (see LICENSE).
 
+The same changes, as one commit on top of that PR: https://github.com/lcaminon/STS2MCP/tree/claude-plays
+
 ## Local changes
 
-- Blitz mode exposed in the singleplayer and multiplayer-host mode menus (`_blitzButton` → `blitz`) in `McpMod.StateBuilder.cs` and `McpMod.Actions.cs`.
+- Blitz: mode in the singleplayer and multiplayer-host menus, Blitz character select (character, ascension, embark), Blitz merchant services in the shop state.
+- Co-op chest: relics read from the holders in use, each player's bid and the round shown.
+- Fast bridge (`McpMod.Fast.cs`): stable card and enemy ids, actions that wait for the game to settle and return the new state, `play_turn`, `wait`, compact text state.
