@@ -105,6 +105,7 @@ public static partial class McpMod
             _serverThread.Start();
 
             GD.Print($"[STS2 MCP] v{Version} server started on http://localhost:{port}/");
+            StartClaudeIfAsked();
         }
         catch (Exception ex)
         {

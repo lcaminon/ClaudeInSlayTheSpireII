@@ -87,6 +87,48 @@ public static partial class McpMod
         RefreshAutoButton();
     }
 
+    // ------------------------------------------------------------------ auto start
+
+    private const string AutoStartFileName = "STS2_MCP.autostart";
+
+    /// <summary>
+    /// Opens Claude when the game starts, only if the player asked for it: scripts/mod.ps1 autostart-on
+    /// writes the plugin's folder in mods/STS2_MCP.autostart. The plugin's script does the rest.
+    /// </summary>
+    private static void StartClaudeIfAsked()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            string folder = Path.GetDirectoryName(OS.GetExecutablePath()) ?? "";
+            string file = Path.Combine(folder, "mods", AutoStartFileName);
+            if (!File.Exists(file)) return;
+
+            string script = Path.Combine(File.ReadAllText(file).Trim(), "scripts", "auto.ps1");
+            if (!File.Exists(script))
+            {
+                GD.PrintErr($"[STS2 MCP] Auto start: {script} not found");
+                return;
+            }
+
+            var start = new System.Diagnostics.ProcessStartInfo("powershell.exe")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            foreach (string argument in new[]
+                     {
+                         "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script,
+                         "-GamePid", System.Environment.ProcessId.ToString()
+                     })
+                start.ArgumentList.Add(argument);
+            System.Diagnostics.Process.Start(start)?.Dispose();
+            MarkAutoLoading();
+            GD.Print("[STS2 MCP] Auto start: opening Claude");
+        }
+        catch (Exception ex) { GD.PrintErr($"[STS2 MCP] Auto start failed: {ex.Message}"); }
+    }
+
     // ------------------------------------------------------------------ /api/v1/auto
 
     private static Dictionary<string, object?> AutoStatus()

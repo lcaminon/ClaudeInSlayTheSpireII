@@ -41,6 +41,7 @@ Prérequis : Windows, le jeu sur Steam en branche bêta (v0.115+), [Git](https:/
 
 - `/sts2:play [perso] [standard|blitz|daily|coop] [ascension]` : joue depuis l'écran courant.
 - `/sts2:auto` : attend le bouton en jeu, voir ci-dessous.
+- `/sts2:autostart on|off` : ouvre Claude avec le jeu, pour le bouton.
 - `/sts2:review` : relit le journal d'une partie et améliore le skill.
 - `/sts2:status` : jeu, mod, pont HTTP.
 - `/sts2:enable`, `/sts2:disable` : déplace le mod dans ou hors de `mods/` (jeu fermé).
@@ -74,6 +75,12 @@ Le bouton est installé avec le mod. Si le plugin était déjà installé avant 
 | ![Robot et roue, orange](docs/bouton-attente.png) | Mode activé, mais aucune session ne répond encore | annule |
 | Roue sur fond bleu sombre | Claude démarre, ou résume ce qu'il vient de jouer | active le mode : Claude jouera dès qu'il sera prêt |
 | Roue sur fond vert | Claude a la main et lit la partie avant son premier coup | rend la main |
+
+### Ouvrir Claude avec le jeu
+
+Pour ne plus lancer la commande à la main, taper une fois `/sts2:autostart on` dans Claude Code, après avoir utilisé `/sts2:auto` au moins une fois depuis le dossier cloné. Au prochain lancement du jeu, le mod ouvre Claude dans une fenêtre réduite, et la ferme quelques secondes après le jeu. Si une session attend déjà le bouton, il n'en ouvre pas d'autre.
+
+C'est désactivé par défaut. Chaque lancement du jeu utilise un peu du forfait Claude, car Claude lit ses notes avant d'attendre le bouton, même si on ne clique jamais. `/sts2:autostart off` l'arrête. En cas de souci, regarder `Logs/auto-start.log` dans le dossier cloné.
 
 ### Comment Claude joue
 
