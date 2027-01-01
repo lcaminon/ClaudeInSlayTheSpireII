@@ -14,3 +14,4 @@ Rules of engagement:
 - If `state_type` is `overlay` or `unknown` twice in a row, or an action errors twice, stop and tell the user what the screen shows instead of guessing.
 - Narrate in French, one short line per room (what you chose and why), a fuller line at boss fights and at each act end. Do not paste raw JSON.
 - Never switch or delete profiles, never abandon a run, never touch settings unless the user asks.
+- Tight turns (a kill, a threshold or your survival decided by less than 10 points, any boss turn): slow down, write the full count in one line before acting (incoming damage, Titos/pet, block, statuses in hand, enemy HP vs Fatalité/poison), then play.

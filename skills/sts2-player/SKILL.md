@@ -21,7 +21,18 @@ Waiting on teammates (co-op): the state keeps `Proceed: No` or the merchant open
 
 After every fight, at every act end and at the run's end: a short report in French — what happened, the turns that could have been played better (over-block, missed kill threshold, unused draw/poison/potion), and the rule applied to the next fight. If the user asked for the reports on Discord, post each one there right after writing it (browser pane, message box of the channel, type then Return), never batch them.
 
-Before a fight against an enemy you do not know, or a card pick, read `references/bestiary.md` and `references/cards.md` (next to this file): known patterns, plans, card tiers. After each run, add what was learned there (new enemy, new card, corrected tier).
+Before a fight against an enemy you do not know, or a card pick, read `references/bestiary.md` and `references/cards.md` (next to this file): known patterns, plans, card tiers. After each run, add what was learned there (new enemy, new card, corrected tier), or leave that to `/sts2:review`.
+
+## Run journal
+
+Keep a raw journal so a later review (another session, a stronger model) can learn from the run without having watched it: `Logs/runs/<YYYY-MM-DD>-<mode>-<character>.md` in the plugin folder (create `Logs/runs/` if needed; it is git-ignored). Write it as you go, never from memory at the end:
+
+- Header at the start: date, mode (solo/Blitz/co-op, players), character, ascension, Neow picks, starting relics.
+- One block per fight, written right after the fight, before the next room: floor, enemies with HP, turns played as one line each (`T3 | in: 18x2, Force 7 | hand: ... | played: ... | block 14, HP 52→52 | note`), outcome (HP before/after, turns, potions used), and the one-line lesson you drew.
+- One line per non-fight room: choice made and why (card pick, merchant services, chest, rest, event option).
+- At the end: result (win/loss, floor), final deck and relics, the three things to change next run.
+
+Tight turns (a kill, a threshold or survival decided by less than 10 points, every boss turn): write the full count in the journal line before acting.
 
 Stop and ask the user when: `state_type` is `overlay`/`unknown` twice in a row, an action errors twice, a potion or relic prompt is ambiguous, or the run is about to end (boss death imminent, no outs).
 
