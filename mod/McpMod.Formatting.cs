@@ -1104,11 +1104,15 @@ public static partial class McpMod
             return;
 
         sb.AppendLine("## Treasure Bids");
+        if (treasureData.TryGetValue("round", out var round) && treasureData.TryGetValue("rounds", out var rounds))
+            sb.AppendLine($"Round {round}/{rounds}");
         foreach (var bid in bids)
         {
             string youTag = bid["is_local"] is true ? " (YOU)" : "";
-            if (bid["voted"] is true)
-                sb.AppendLine($"- **{bid["player"]}**{youTag}: bid on relic #{bid["vote_relic_index"]}");
+            if (bid.GetValueOrDefault("voted_skip") is true)
+                sb.AppendLine($"- **{bid["player"]}**{youTag}: skips");
+            else if (bid["voted"] is true)
+                sb.AppendLine($"- **{bid["player"]}**{youTag}: bid on [{bid["vote_relic_index"]}] {bid.GetValueOrDefault("vote_relic_name")}");
             else
                 sb.AppendLine($"- **{bid["player"]}**{youTag}: *waiting...*");
         }

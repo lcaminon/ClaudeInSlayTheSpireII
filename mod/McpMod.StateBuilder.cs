@@ -2326,6 +2326,17 @@ public static partial class McpMod
         return state;
     }
 
+    /// <summary>Relic holders that carry a relic, in display order; the collection keeps empty layout holders too.</summary>
+    internal static List<NTreasureRoomRelicHolder> GetTreasureHolders(NTreasureRoomRelicCollection relicCollection)
+    {
+        var inUse = relicCollection.HoldersInUse?.Where(h => h.Relic?.Model != null).ToList();
+        if (inUse is { Count: > 0 })
+            return inUse;
+        return FindAll<NTreasureRoomRelicHolder>(relicCollection)
+            .Where(h => h.Relic?.Model != null)
+            .ToList();
+    }
+
     private static Dictionary<string, object?> BuildTreasureState(TreasureRoom treasureRoom, RunState runState)
     {
         var state = new Dictionary<string, object?>();
@@ -2352,16 +2363,11 @@ public static partial class McpMod
         var relicCollection = treasureUI.GetNodeOrNull<NTreasureRoomRelicCollection>("%RelicCollection");
         if (relicCollection?.Visible == true)
         {
-            var holders = FindAll<NTreasureRoomRelicHolder>(relicCollection)
-                .Where(h => h.IsEnabled && h.Visible)
-                .ToList();
-
             var relics = new List<Dictionary<string, object?>>();
             int index = 0;
-            foreach (var holder in holders)
+            foreach (var holder in GetTreasureHolders(relicCollection))
             {
-                var relic = holder.Relic?.Model;
-                if (relic == null) continue;
+                var relic = holder.Relic!.Model;
                 relics.Add(new Dictionary<string, object?>
                 {
                     ["index"] = index,
@@ -2369,6 +2375,7 @@ public static partial class McpMod
                     ["name"] = SafeGetText(() => relic.Title),
                     ["description"] = SafeGetText(() => relic.DynamicDescription),
                     ["rarity"] = relic.Rarity.ToString(),
+                    ["can_pick"] = holder.IsEnabled && holder.Visible,
                     ["keywords"] = BuildHoverTips(relic.HoverTipsExcludingRelic)
                 });
                 index++;

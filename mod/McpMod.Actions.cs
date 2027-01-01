@@ -958,15 +958,15 @@ public static partial class McpMod
 
         int index = indexElem.GetInt32();
 
-        var holders = FindAll<NTreasureRoomRelicHolder>(relicCollection)
-            .Where(h => h.IsEnabled && h.Visible)
-            .ToList();
+        var holders = GetTreasureHolders(relicCollection);
 
         if (index < 0 || index >= holders.Count)
             return Error($"Relic index {index} out of range ({holders.Count} relics available)");
 
         var holder = holders[index];
         string relicName = SafeGetText(() => holder.Relic?.Model?.Title) ?? "unknown";
+        if (!holder.IsEnabled || !holder.Visible)
+            return Error($"Relic '{relicName}' cannot be picked right now (already voted, or the round is resolving)");
         holder.ForceClick();
 
         return new Dictionary<string, object?>
