@@ -649,17 +649,13 @@ public static partial class McpMod
 
         if (overlay is NCardGridSelectionScreen gridScreen)
         {
-            var grid = FindFirst<NCardGrid>(gridScreen);
-            if (grid == null)
-                return Error("Card grid not found in selection screen");
+            var cards = GetGridCards(gridScreen);
+            if (index < 0 || index >= cards.Count)
+                return Error($"Card index {index} out of range ({cards.Count} cards available)");
 
-            var holders = FindAllSortedByPosition<NGridCardHolder>(gridScreen);
-            if (index < 0 || index >= holders.Count)
-                return Error($"Card index {index} out of range ({holders.Count} cards available)");
-
-            var holder = holders[index];
-            string cardName = SafeGetText(() => holder.CardModel?.Title) ?? "unknown";
-            grid.EmitSignal(NCardGrid.SignalName.HolderPressed, holder);
+            var card = cards[index];
+            string cardName = SafeGetText(() => card.Title) ?? "unknown";
+            ClickGridCard(gridScreen, card);
 
             return new Dictionary<string, object?>
             {
@@ -1606,6 +1602,16 @@ public static partial class McpMod
         string? seed)
     {
         var lobby = GetCharacterSelectLobby(charSelect);
+        bool isDaily = charSelect is MegaCrit.Sts2.Core.Nodes.Screens.DailyRun.NDailyRunScreen;
+        if (isDaily && (!string.IsNullOrWhiteSpace(seed) || option.Contains(':')))
+            return Error("The daily run has a fixed seed, ascension and modifiers");
+
+        if (option.StartsWith("modifier:", System.StringComparison.OrdinalIgnoreCase))
+        {
+            return charSelect is MegaCrit.Sts2.Core.Nodes.Screens.CustomRun.NCustomRunScreen customScreen
+                ? ToggleCustomModifier(customScreen, option["modifier:".Length..].Trim())
+                : Error("Modifiers can only be changed on the custom run screen");
+        }
 
         if (option.StartsWith("ascension:", System.StringComparison.OrdinalIgnoreCase))
         {
@@ -1673,7 +1679,7 @@ public static partial class McpMod
                 }
             }
 
-            var embarkBtn = GetInstanceFieldValue(charSelect, "_embarkButton");
+            var embarkBtn = GetEmbarkButton(charSelect);
             if (embarkBtn is NClickableControl embarkClickable && embarkClickable.IsEnabled)
             {
                 var msg = string.IsNullOrEmpty(seed) ? "Embarking on run" : $"Embarking on run (seed: {seed})";

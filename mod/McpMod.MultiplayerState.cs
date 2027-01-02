@@ -240,7 +240,8 @@ public static partial class McpMod
         {
             ["act"] = runState.CurrentActIndex + 1,
             ["floor"] = runState.TotalFloor,
-            ["ascension"] = runState.AscensionLevel
+            ["ascension"] = runState.AscensionLevel,
+            ["modifiers"] = BuildModifierList(runState.Modifiers)
         };
 
         // All players summary (always included for multiplayer)
