@@ -1,0 +1,12 @@
+# e "<plays>": play, wait until two reads agree, print the fight
+D="$(cd "$(dirname "$0")" && pwd)"
+o=$(bash "$D/s2" "p $1"); new=$(sed -n '/^First seen:/,$p' <<<"$o")
+grep -iE "stop|refus|error|no bridge" <<<"$o" | head -2
+unset J; a=""
+for i in $(seq 1 40); do
+  b=$(bash "$D/s2" state); new+=$'\n'$(sed -n '/^First seen:/,$p' <<<"$b"); b=$(sed '/^First seen:/,$d' <<<"$b")
+  if [ "$a" = "$b" ] && ! grep -q "play phase: False" <<<"$b"; then break; fi
+  a="$b"; sleep 0.4
+done
+grep -E '^==|^  |^You|^Stat|^Draw|^Discard|^Pet|^Orbs|^Relics|^Potions|^- |^\*|^Round' <<<"$b"
+grep -v '^$' <<<"$new" | sort -u
