@@ -118,10 +118,18 @@ public static partial class McpMod
         // "unknown" is the moment between two acts.
         if (probe.StateType == "unknown" || (IsCombatScreen(probe.StateType) && !probe.State.ContainsKey("battle")))
             probe.HardBusy = true;
+        if (probe.StateType == "treasure" && IsChestOpening(probe.State))
+            probe.HardBusy = true;
         try { probe.Fingerprint = JsonSerializer.Serialize(probe.State, _fingerprintJson); }
         catch { probe.Fingerprint = Guid.NewGuid().ToString(); }
         return probe;
     }
+
+    /// <summary>The chest opens by itself: until its relics show or the room can be left, there is nothing to do.</summary>
+    private static bool IsChestOpening(Dictionary<string, object?> state) =>
+        state.GetValueOrDefault("treasure") is Dictionary<string, object?> treasure
+        && !treasure.ContainsKey("relics")
+        && treasure.GetValueOrDefault("can_proceed") is not true;
 
     private static void FillBusy(Probe p)
     {

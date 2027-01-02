@@ -675,13 +675,13 @@ A relic-only shop disguised as an event. Uses `shop_purchase` and `proceed` acti
 
 ### `treasure` — Treasure Room
 
-Chest is auto-opened on first state query.
+Chest is auto-opened on the first state query made once the room has finished loading.
 
 ```jsonc
 {
   "state_type": "treasure",
   "treasure": {
-    "message": "Opening chest...",  // Transitional state; query again
+    "message": "Opening chest...",  // Transitional state ("Treasure room loading..." before it); query again
     // OR, once opened:
     "relics": [
       {

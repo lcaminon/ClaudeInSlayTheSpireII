@@ -2354,6 +2354,13 @@ public static partial class McpMod
         var chestButton = treasureUI.GetNodeOrNull<NClickableControl>("Chest");
         if (chestButton is { IsEnabled: true })
         {
+            // The room is on screen before its rewards exist. Opened then, the chest gives its gold, never shows
+            // its relic and never enables Proceed: the run is stuck. The game clears this flag once the room is entered.
+            if (RunManager.Instance.IsChangingRooms)
+            {
+                state["message"] = "Treasure room loading...";
+                return state;
+            }
             chestButton.ForceClick();
             state["message"] = "Opening chest...";
             return state;
