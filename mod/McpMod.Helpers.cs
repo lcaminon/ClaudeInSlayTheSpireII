@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -8,8 +9,10 @@ using Godot;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
+using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
 namespace STS2_MCP;
@@ -216,7 +219,7 @@ public static partial class McpMod
     // RunManager.MerchantSynchronizer. GetLocalInventory() throws if the synchronizer
     // has no inventories yet (e.g. right after entering the room), so surface that as
     // null to keep the existing "inventory not ready" handling.
-    /// <summary>Visible character-select screen: the standard one or the Blitz one (same layout, separate class).</summary>
+    /// <summary>Visible character-select screen: standard, Blitz, custom or daily (same lobby, separate classes).</summary>
     private static Godot.Control? FindVisibleCharacterSelectScreen(Godot.Node root)
     {
         var standard = FindFirst<MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect.NCharacterSelectScreen>(root);
@@ -225,6 +228,12 @@ public static partial class McpMod
         var blitz = FindFirst<MegaCrit.Sts2.Core.Nodes.Screens.Blitz.NBlitzScreen>(root);
         if (blitz != null && IsNodeVisible(blitz))
             return blitz;
+        var custom = FindFirst<MegaCrit.Sts2.Core.Nodes.Screens.CustomRun.NCustomRunScreen>(root);
+        if (custom != null && IsNodeVisible(custom))
+            return custom;
+        var daily = FindFirst<MegaCrit.Sts2.Core.Nodes.Screens.DailyRun.NDailyRunScreen>(root);
+        if (daily != null && IsNodeVisible(daily))
+            return daily;
         return null;
     }
 
@@ -234,9 +243,16 @@ public static partial class McpMod
         {
             MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect.NCharacterSelectScreen s => s.Lobby,
             MegaCrit.Sts2.Core.Nodes.Screens.Blitz.NBlitzScreen b => b.Lobby,
+            MegaCrit.Sts2.Core.Nodes.Screens.CustomRun.NCustomRunScreen c => c.Lobby,
+            MegaCrit.Sts2.Core.Nodes.Screens.DailyRun.NDailyRunScreen d =>
+                GetInstanceFieldValue(d, "_lobby") as MegaCrit.Sts2.Core.Multiplayer.Game.Lobby.StartRunLobby,
             _ => null
         };
     }
+
+    /// <summary>The button that starts the run; the custom screen names it differently.</summary>
+    private static object? GetEmbarkButton(Godot.Control screen) => GetInstanceFieldValue(screen,
+        screen is MegaCrit.Sts2.Core.Nodes.Screens.CustomRun.NCustomRunScreen ? "_confirmButton" : "_embarkButton");
 
     private static MegaCrit.Sts2.Core.Entities.Merchant.MerchantInventory? GetLocalMerchantInventory()
     {
@@ -313,6 +329,18 @@ public static partial class McpMod
             return cmp != 0 ? cmp : a.GlobalPosition.X.CompareTo(b.GlobalPosition.X);
         });
         return list;
+    }
+
+    /// <summary>All the cards of a selection grid in display order, rows scrolled out of view included.</summary>
+    internal static IReadOnlyList<CardModel> GetGridCards(NCardGridSelectionScreen screen) =>
+        FindFirst<NCardGrid>(screen)?.SortedCards ?? [];
+
+    /// <summary>Same call as a click on the card's holder, which does not exist while its row is out of view.</summary>
+    internal static void ClickGridCard(NCardGridSelectionScreen screen, CardModel card)
+    {
+        var onCardClicked = typeof(NCardGridSelectionScreen).GetMethod("OnCardClicked", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new MissingMethodException(nameof(NCardGridSelectionScreen), "OnCardClicked");
+        onCardClicked.Invoke(screen, [card]);
     }
 
     private static void FindAllRecursive<T>(Node node, List<T> found) where T : Node

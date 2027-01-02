@@ -452,11 +452,7 @@ public static partial class McpMod
         else if (topOverlay is NGameOverScreen gameOverScreen)
         {
             result["state_type"] = "game_over";
-            result["game_over"] = new Dictionary<string, object?>
-            {
-                ["message"] = "Run ended.",
-                ["options"] = new List<string> { "main_menu" }
-            };
+            result["game_over"] = BuildGameOverState(gameOverScreen, runState);
         }
         else if (topOverlay is IOverlayScreen
                  && topOverlay is not NRewardsScreen
@@ -607,7 +603,8 @@ public static partial class McpMod
         {
             ["act"] = runState.CurrentActIndex + 1,
             ["floor"] = runState.TotalFloor,
-            ["ascension"] = runState.AscensionLevel
+            ["ascension"] = runState.AscensionLevel,
+            ["modifiers"] = BuildModifierList(runState.Modifiers)
         };
 
         // Always include full player data (relics, potions, deck, etc.) on every screen
@@ -707,7 +704,7 @@ public static partial class McpMod
         if (characters.Count > 0)
             result["characters"] = characters;
 
-        var embarkBtn = GetInstanceFieldValue(charSelect, "_embarkButton");
+        var embarkBtn = GetEmbarkButton(charSelect);
         if (embarkBtn is NClickableControl embarkClickable && IsNodeVisible(embarkClickable))
         {
             options.Add(new Dictionary<string, object?>
@@ -747,6 +744,10 @@ public static partial class McpMod
                 result["ascension"] = lobby.Ascension;
                 result["max_ascension"] = lobby.MaxAscension;
             }
+            if (charSelect is MegaCrit.Sts2.Core.Nodes.Screens.DailyRun.NDailyRunScreen daily)
+                AddDailyRunState(result, daily, lobby);
+            else if (charSelect is MegaCrit.Sts2.Core.Nodes.Screens.CustomRun.NCustomRunScreen custom)
+                AddCustomRunState(result, custom, lobby);
             if (lobby != null && lobby.NetService != null && lobby.NetService.Type.IsMultiplayer())
             {
                 isMpCharSelect = true;
@@ -1261,6 +1262,19 @@ public static partial class McpMod
         };
     }
 
+    /// <summary>Adds the upgraded text and cost, as the game's own preview shows them. An event card shows its upgrade only once it is in the deck.</summary>
+    private static void AddUpgradePreview(Dictionary<string, object?> info, CardModel card, bool inDeck = false)
+    {
+        if (!inDeck && card.Rarity == CardRarity.Event) return;
+
+        var upgraded = SafeBuildUpgradedCardPreview(card);
+        if (upgraded == null) return;
+
+        info["upgrade_description"] = SafeGetCardDescription(upgraded, PileType.None);
+        info["upgrade_cost"] = GetCostDisplay(upgraded);
+        info["upgrade_star_cost"] = GetStarCostDisplay(upgraded);
+    }
+
     private static Dictionary<string, object?> BuildCardState(CardModel card, int index)
     {
         card.CanPlay(out var unplayableReason, out _);
@@ -1608,6 +1622,7 @@ public static partial class McpMod
                 item["card_rarity"] = cardInfo["rarity"];
                 item["card_description"] = cardInfo["description"];
                 item["keywords"] = cardInfo["keywords"];
+                AddUpgradePreview(item, card);
             }
             items.Add(item);
             index++;
@@ -1914,6 +1929,7 @@ public static partial class McpMod
 
             var cardInfo = BuildCardInfo(card);
             cardInfo["index"] = index;
+            AddUpgradePreview(cardInfo, card);
             cards.Add(cardInfo);
             index++;
         }
@@ -1949,17 +1965,14 @@ public static partial class McpMod
             state["prompt"] = prompt;
         }
 
-        // Cards in the grid (sorted by visual position - MoveToFront can reorder children)
-        var cardHolders = FindAllSortedByPosition<NGridCardHolder>(screen);
+        // The grid only creates holders for the visible rows, so read its card list instead
         var cards = new List<Dictionary<string, object?>>();
         int index = 0;
-        foreach (var holder in cardHolders)
+        foreach (var card in GetGridCards(screen))
         {
-            var card = holder.CardModel;
-            if (card == null) continue;
-
             var cardInfo = BuildCardInfo(card);
             cardInfo["index"] = index;
+            if (screen is NDeckUpgradeSelectScreen) AddUpgradePreview(cardInfo, card, inDeck: true);
             cards.Add(cardInfo);
             index++;
         }

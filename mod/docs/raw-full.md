@@ -205,6 +205,8 @@ Menu sub-screens expose their own options:
 - `multiplayer_load_lobby`: `confirm` / `embark`, `unready`, `back`
 - `profile_select`: `profile_1`, `profile_2`, `profile_3`, `back`
 - `character_select`: character IDs/names, `back`, `confirm` / `embark`, `unready` (MP, after readying)
+- `daily`: `confirm` / `embark`, `back`. Read-only `selected_character`, `ascension`, `modifiers`, `date`, `time_left`; seed, ascension and modifiers cannot be changed.
+- `custom`: character IDs, `ascension:<n>`, `modifier:<id>` (toggles an entry of `available_modifiers`), `confirm` / `embark` (optional `seed`), `back`
 - `tutorial_prompt`: `no`, `yes`
 - `popup`: advertised popup button labels, normalized to lowercase words such as `ignore` or `back`
 - `timeline`: `advance`, `back`
@@ -458,6 +460,9 @@ Pick one card to add to your deck. Appears after claiming a card reward, or dire
         "description": "Deal 13 damage. Apply 1 Weak. Apply 1 Vulnerable.",
         "rarity": "Uncommon",
         "is_upgraded": false,
+        "upgrade_description": "Deal 13 damage. Apply 2 Weak. Apply 2 Vulnerable.", // upgraded version; absent if it cannot be upgraded, or for an event card not in the deck
+        "upgrade_cost": "2",
+        "upgrade_star_cost": null,
         "keywords": [ /* Keyword Objects */ ]
       }
     ],
@@ -591,6 +596,9 @@ Shop inventory is auto-opened when state is queried.
         "card_star_cost": null,    // Regent star cost as string, null if N/A
         "card_rarity": "Rare",
         "card_description": "Lose 6 HP. Gain 2 Energy. Draw 3 cards.",
+        "upgrade_description": "Lose 6 HP. Gain 2 Energy. Draw 5 cards.", // upgraded version; absent if it cannot be upgraded, or for an event card not in the deck
+        "upgrade_cost": "0",
+        "upgrade_star_cost": null,
         "keywords": [ /* Keyword Objects */ ]
       },
       // Relic entry
@@ -709,6 +717,7 @@ Covers deck transforms, upgrades, removals, and choose-a-card effects. Appears o
   "state_type": "card_select",
   "card_select": {
     "screen_type": "transform",  // transform, upgrade, select, simple_select, choose
+                                 // "upgrade": each card also has upgrade_description, upgrade_cost, upgrade_star_cost
     "prompt": "Choose 2 cards to Transform.",
     "cards": [
       {

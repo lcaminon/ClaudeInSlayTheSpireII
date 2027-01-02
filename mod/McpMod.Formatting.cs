@@ -21,7 +21,7 @@ public static partial class McpMod
 
         if (state.TryGetValue("run", out var runObj) && runObj is Dictionary<string, object?> run)
         {
-            sb.AppendLine($"**Act {run["act"]}** | Floor {run["floor"]} | Ascension {run["ascension"]}");
+            sb.AppendLine($"**Act {run["act"]}** | Floor {run["floor"]} | Ascension {run["ascension"]}{ModifierSummary(run)}");
             sb.AppendLine();
         }
 
@@ -264,6 +264,8 @@ public static partial class McpMod
             sb.AppendLine();
         }
 
+        FormatRunSetupMarkdown(sb, state);
+
         if (state.TryGetValue("options", out var optionsObj) && optionsObj != null)
             FormatMenuOptionsMarkdown(sb, optionsObj);
 
@@ -286,6 +288,39 @@ public static partial class McpMod
             sb.AppendLine("Use `menu_select` with an unlocked character ID or name, then `confirm`/`embark`.");
             sb.AppendLine();
         }
+    }
+
+    /// <summary>Names of the run modifiers; their description is given once in the compact state.</summary>
+    private static string ModifierSummary(Dictionary<string, object?> run)
+    {
+        var modifiers = ListOf(run, "modifiers");
+        if (modifiers.Count == 0) return "";
+        foreach (var modifier in modifiers)
+            NoteDescription("modifier", modifier.GetValueOrDefault("name"), modifier.GetValueOrDefault("description"));
+        return $" | Modifiers: {string.Join(", ", modifiers.Select(m => m.GetValueOrDefault("name")))}";
+    }
+
+    private static void FormatRunSetupMarkdown(StringBuilder sb, Dictionary<string, object?> state)
+    {
+        if (state.TryGetValue("selected_character", out var character))
+            sb.AppendLine($"Character: {state.GetValueOrDefault("selected_character_name")} (`{character}`)");
+        if (state.TryGetValue("ascension", out var ascension))
+            sb.AppendLine($"Ascension: {ascension} / max {state.GetValueOrDefault("max_ascension")}");
+        foreach (string key in new[] { "date", "time_left", "disclaimer" })
+        {
+            if (state.GetValueOrDefault(key) is string text && text.Length > 0)
+                sb.AppendLine($"{key}: {text}");
+        }
+        foreach (var modifier in ListOf(state, "modifiers"))
+            sb.AppendLine($"- Modifier **{modifier.GetValueOrDefault("name")}** (`{modifier.GetValueOrDefault("id")}`): {modifier.GetValueOrDefault("description")}");
+        var available = ListOf(state, "available_modifiers");
+        if (available.Count > 0)
+        {
+            sb.AppendLine("### Available modifiers (`modifier:<id>` toggles)");
+            foreach (var modifier in available)
+                sb.AppendLine($"- {(modifier.GetValueOrDefault("selected") is true ? "[x]" : "[ ]")} `{modifier.GetValueOrDefault("id")}` {modifier.GetValueOrDefault("name")}: {modifier.GetValueOrDefault("description")}");
+        }
+        sb.AppendLine();
     }
 
     private static void FormatLobbyMarkdown(StringBuilder sb, Dictionary<string, object?> lobby)
@@ -345,6 +380,10 @@ public static partial class McpMod
         {
             if (gameOver.TryGetValue("message", out var msg) && msg != null)
                 sb.AppendLine(msg.ToString());
+            if (gameOver.TryGetValue("score", out var score))
+                sb.AppendLine($"Score: {score} | Floor: {gameOver.GetValueOrDefault("floor")} | Time: {gameOver.GetValueOrDefault("run_time_s")} s");
+            if (gameOver.TryGetValue("daily_score", out var dailyScore))
+                sb.AppendLine($"Daily leaderboard score: {dailyScore}");
             if (gameOver.TryGetValue("options", out var optionsObj) && optionsObj != null)
                 FormatMenuOptionsMarkdown(sb, optionsObj);
         }
@@ -604,7 +643,7 @@ public static partial class McpMod
                 string cardEnergy = cardCost != "" ? $" ({cardCost} energy{cardStarCost})" : "";
                 string desc = category switch
                 {
-                    "card" => $"**{item.GetValueOrDefault("card_name")}**{cardEnergy} [{item.GetValueOrDefault("card_type")}] {item.GetValueOrDefault("card_rarity")} - {item.GetValueOrDefault("card_description")}",
+                    "card" => $"**{item.GetValueOrDefault("card_name")}**{cardEnergy} [{item.GetValueOrDefault("card_type")}] {item.GetValueOrDefault("card_rarity")} - {item.GetValueOrDefault("card_description")}{FormatUpgradePreview(item, item.GetValueOrDefault("card_cost"), item.GetValueOrDefault("card_star_cost"))}",
                     "relic" => $"**{item.GetValueOrDefault("relic_name")}** - {item.GetValueOrDefault("relic_description")}",
                     "potion" => $"**{item.GetValueOrDefault("potion_name")}** - {item.GetValueOrDefault("potion_description")}",
                     "card_removal" => "**Remove a card** from your deck",
@@ -796,6 +835,17 @@ public static partial class McpMod
         sb.AppendLine();
     }
 
+    private static string FormatUpgradePreview(Dictionary<string, object?> card, object? cost, object? starCost)
+    {
+        if (card.GetValueOrDefault("upgrade_description") is not string description) return "";
+
+        var upgradeCost = card.GetValueOrDefault("upgrade_cost");
+        var upgradeStarCost = card.GetValueOrDefault("upgrade_star_cost");
+        bool sameCost = Equals(upgradeCost, cost) && Equals(upgradeStarCost, starCost);
+        string star = upgradeStarCost != null ? $" + {upgradeStarCost} star" : "";
+        return $" | Upgraded{(sameCost ? "" : $" ({upgradeCost} energy{star})")}: {description}";
+    }
+
     private static void FormatCardRewardMarkdown(StringBuilder sb, Dictionary<string, object?> cardReward)
     {
         sb.AppendLine("## Card Reward Selection");
@@ -809,7 +859,7 @@ public static partial class McpMod
                 string starCost = card.TryGetValue("star_cost", out var sc) && sc != null ? $" + {sc} star" : "";
                 string keywords = card.TryGetValue("keywords", out var kw) && kw is List<string> kwList && kwList.Count > 0
                     ? $" [{string.Join(", ", kwList)}]" : "";
-                sb.AppendLine($"- [{card["index"]}] **{card["name"]}** ({card["cost"]} energy{starCost}) [{card["type"]}] {card["rarity"]}{keywords} - {card["description"]}");
+                sb.AppendLine($"- [{card["index"]}] **{card["name"]}** ({card["cost"]} energy{starCost}) [{card["type"]}] {card["rarity"]}{keywords} - {card["description"]}{FormatUpgradePreview(card, card["cost"], sc)}");
             }
             sb.AppendLine();
         }
@@ -900,7 +950,7 @@ public static partial class McpMod
             foreach (var card in cards)
             {
                 string starCost = card.TryGetValue("star_cost", out var sc) && sc != null ? $" + {sc} star" : "";
-                sb.AppendLine($"- [{card["index"]}] **{card["name"]}** ({card["cost"]} energy{starCost}) [{card["type"]}] {card["rarity"]} - {card["description"]}");
+                sb.AppendLine($"- [{card["index"]}] **{card["name"]}** ({card["cost"]} energy{starCost}) [{card["type"]}] {card["rarity"]} - {card["description"]}{FormatUpgradePreview(card, card["cost"], sc)}");
             }
             sb.AppendLine();
         }
