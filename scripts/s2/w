@@ -1,0 +1,7 @@
+# w <card>...: base and upgraded text from the mod's wiki
+for q in "$@"; do curl -sG "http://localhost:15526/api/v1/wiki" --data-urlencode "query=$q" --data-urlencode "item_type=card" | PYTHONIOENCODING=utf8 python -X utf8 -c "
+import json,sys
+r=json.load(sys.stdin)['results'][0]
+for k in('base','upgraded'):
+    v=r.get(k)
+    if v: print(v['name'],'(%s)'%v['cost'],'|',v['description'])"; done

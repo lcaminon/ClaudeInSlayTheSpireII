@@ -1,0 +1,5 @@
+#!/bin/bash
+# usage: s2 cmd... ; J="text" appends to the journal first
+D="$(cd "$(dirname "$0")" && pwd)"
+[ -n "$J" ] && echo "$J" >> "$(cat "$D/../../Logs/journal")"
+python "$D/s2.py" "$@"

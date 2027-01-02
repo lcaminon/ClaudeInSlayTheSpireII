@@ -203,5 +203,6 @@ Claude rend la main de lui-même à la fin de la partie ou s'il est bloqué. Il 
 ## Contenu
 
 - `mod/` : copie de [STS2MCP](https://github.com/Gennadiyev/STS2MCP) (MIT) avec nos changements, aussi publiés seuls dans le fork [lcaminon/STS2MCP](https://github.com/lcaminon/STS2MCP/tree/claude-plays). Voir `mod/UPSTREAM.md`.
+- `scripts/s2/` : commandes de jeu en ligne de commande (plus rapides que les outils MCP), avec leur mode d'emploi.
 - `skills/sts2-player/` : boucle de jeu, stratégie, bestiaire, cartes, suivi des personnages.
 - `.mcp.json` : serveur MCP Python (stdio) qui parle au mod sur `localhost:15526`.
